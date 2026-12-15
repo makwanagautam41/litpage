@@ -1,8 +1,7 @@
 services:
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile.server
+  litpage-server-api:
+    # Built and pushed locally with `npm run docker:publish` to Docker Hub.
+    image: makwanagautam/litepage-server:latest
     restart: unless-stopped
     ports:
       # Directly exposed on the VPS (no reverse proxy/Caddy).
@@ -17,12 +16,18 @@ services:
       # No reverse proxy in front right now.
       NC_TRUST_PROXY: "0"
     volumes:
-      - litpage-data:/data
+      - litpage-server-data:/data
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/').then(() => process.exit(0)).catch(() => process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/').then(() => process.exit(0)).catch(() => process.exit(1))",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3
 
 volumes:
-  litpage-data:
+  litpage-server-data:

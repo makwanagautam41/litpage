@@ -12,6 +12,7 @@
     "start": "pnpm --filter @nc/server start",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "e2e": "pnpm --filter @nc/e2e test"
+    "e2e": "pnpm --filter @nc/e2e test",
+    "docker:publish": "docker build -f Dockerfile.server -t makwanagautam/litepage-server:latest . && docker push makwanagautam/litepage-server:latest"
   }
 }
