@@ -28,7 +28,7 @@ jobs:
           printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
 
-      - name: Deploy on VPS
+      - name: Deploy image on VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_SSH_USER: ${{ secrets.VPS_SSH_USER }}
@@ -40,4 +40,4 @@ jobs:
           ssh -p "$port" -i "$HOME/.ssh/deploy_key" \
             -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "$VPS_SSH_USER@$VPS_HOST" \
-            "cd '$VPS_DEPLOY_PATH' && git fetch origin main && git reset --hard origin/main && docker compose build api && docker compose down && docker compose up -d --wait --wait-timeout 120 --remove-orphans"
+            "cd '$VPS_DEPLOY_PATH' && docker compose pull litpage-server-api && docker compose down && docker compose up -d --wait --wait-timeout 120 --remove-orphans"
