@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/files/:path*",
-      "destination": "https://api.example.com/files/:path*"
+      "destination": "https://smtplite-api.tail69e379.ts.net:8443/files/:path*"
     },
     {
       "source": "/(.*)",
