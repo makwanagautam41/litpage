@@ -1,0 +1,8 @@
+# Caddy reverse proxy for the API VPS. Caddy gets and renews HTTPS certificates automatically.
+# Replace api.example.com with your API domain (its DNS A record must point to the VPS IP).
+api.example.com {
+	reverse_proxy 127.0.0.1:3001 {
+		# Stream SSE (AI responses) immediately and keep WebSockets working.
+		flush_interval -1
+	}
+}
