@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: litpage-server-production
+  group: litpage-server
   cancel-in-progress: false
 
 jobs:
@@ -40,4 +40,4 @@ jobs:
           ssh -p "$port" -i "$HOME/.ssh/deploy_key" \
             -o BatchMode=yes -o StrictHostKeyChecking=yes \
             "$VPS_SSH_USER@$VPS_HOST" \
-            "cd '$VPS_DEPLOY_PATH' && git fetch origin main && git reset --hard origin/main && docker compose down && docker compose up -d --build --wait --wait-timeout 120 --remove-orphans"
+            "cd '$VPS_DEPLOY_PATH' && git fetch origin main && git reset --hard origin/main && docker compose build api && docker compose down && docker compose up -d --wait --wait-timeout 120 --remove-orphans"
