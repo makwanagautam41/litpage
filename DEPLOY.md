@@ -32,8 +32,14 @@ git push -u origin main
 Notes:
 
 - `.gitignore` excludes `.env*` and `apps/server/data/`; double-check `git status` before pushing.
+- The Docker image is `makwanagautam/litepage-server:latest` (Docker Hub).
+- Build and push it from your machine with:
+  ```bash
+  docker login
+  npm run docker:publish
+  ```
 - `.github/workflows/deploy.yml` is the only workflow: every push to `main` SSHes into the VPS,
-  updates the code there, and rebuilds/restarts the Docker container.
+  runs `docker compose pull`, and recreates the container with the new image.
 - GitHub repo secrets required: `VPS_HOST`, `VPS_SSH_USER`, `VPS_SSH_PORT` (optional, default 22),
   `VPS_DEPLOY_PATH` (e.g. `/opt/litpage`), `VPS_SSH_PRIVATE_KEY`, `VPS_SSH_KNOWN_HOSTS`.
 - The repo uses **pnpm 10.32.1** and **Node 26** (required by the backend). Run `npm install -g pnpm@10.32.1`
@@ -66,7 +72,8 @@ ufw allow 3001/tcp
 # later, if you put Caddy in front: ufw allow 80/tcp && ufw allow 443/tcp
 ufw enable
 
-# Clone your new repo (the VPS needs read access; public repo or deploy key/token)
+# Clone your new repo once (the VPS only needs docker-compose.yml and .env at this path;
+# automatic deploys only pull the Docker image, they do not pull git on the VPS)
 git clone https://github.com/<your-username>/<your-repo>.git /opt/litpage
 cd /opt/litpage
 ```
@@ -90,20 +97,32 @@ NC_BOOTSTRAP_PASSWORD=use-a-long-random-password
 Optional: SMTP (`NC_SMTP_URL`, `NC_MAIL_FROM`) and AI keys (`OPENAI_API_KEY` / `ANTHROPIC_API_KEY`).
 Do **not** set `NC_DEMO_MODE` for a personal production instance.
 
-Build and start the API container:
+Publish the image from your machine first (run this in the repo root):
 
 ```bash
-docker compose up -d --build
-docker compose logs -f api          # expect "[server] listening on http://0.0.0.0:3001"
+docker login
+npm run docker:publish
+```
+
+Then on the VPS, pull and start it:
+
+```bash
+docker compose pull litpage-server-api
+docker compose up -d --wait --wait-timeout 120
+docker compose logs -f litpage-server-api          # expect "[server] listening on http://0.0.0.0:3001"
 curl -I http://127.0.0.1:3001/      # any HTTP response means the server is up
 ```
+
+The Docker Hub repository `makwanagautam/litepage-server` should be public (or log in on the VPS
+with `docker login` using an account/token that can read it).
 
 The API is exposed directly at `http://<VPS_IP>:3001` (Docker publishes `3001:3001`) and
 `NC_TRUST_PROXY=0` because there is no reverse proxy in front. SQLite and uploaded files live in
 the Docker volume `litpage-data` mounted at `/data`.
 
 After this first manual setup, pushes to `main` deploy automatically through
-`.github/workflows/deploy.yml` (git fetch/reset + `docker compose down` + `docker compose up -d --build --wait`).
+`.github/workflows/deploy.yml` (VPS `docker compose pull` → `docker compose down` →
+`docker compose up -d --wait`).
 
 > **Note:** Vercel serves the frontend over HTTPS, so calling an `http://<IP>:3001` API from it will be
 > blocked as mixed content (and WebSocket/cookies need HTTPS). For the final Vercel split, put HTTPS in front
@@ -168,15 +187,21 @@ Preview deployments get their own `*.vercel.app` URL; because cookies are not sa
 6. Restart the container and confirm data survives:
 
    ```bash
-   docker compose restart api
+   docker compose restart litpage-server-api
    ```
 
 ## Updating later
 
 ```bash
-# Push to main → GitHub Actions deploys to the VPS automatically.
+# From your machine: build + push the new image to Docker Hub
+npm run docker:publish
+
+# Then push to main → GitHub Actions makes the VPS pull + restart automatically.
 # Manual VPS alternative:
-cd /opt/litpage && git fetch origin main && git reset --hard origin/main && docker compose up -d --build
+cd /opt/litpage && docker compose pull litpage-server-api && docker compose down && docker compose up -d --wait --wait-timeout 120 --remove-orphans
+
+# If you changed docker-compose.yml (not app code), also update the copy on the VPS:
+cd /opt/litpage && git pull
 ```
 
 ## Troubleshooting
