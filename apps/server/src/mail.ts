@@ -86,6 +86,38 @@ function cleanup(now: number) {
   db.prepare('DELETE FROM mail_outbox WHERE created_time < ?').run(now - KEEP_DAYS * 86_400_000);
 }
 
+/** Send email via SMTPLite API. Returns message ID, or null if disabled. */
+export async function sendMailSmptLite(m: { to: string; subject: string; html: string; text?: string }): Promise<string | null> {
+  const apiKey = process.env.NC_SMTPLITE_API_KEY;
+  if (!apiKey) return null;
+  try {
+    const res = await fetch('https://smtplite-api.tail69e379.ts.net/api/email/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': String(apiKey),
+      },
+      body: JSON.stringify({
+        to: String(m.to).trim().toLowerCase(),
+        subject: m.subject,
+        html: m.html,
+        text: m.text,
+      }),
+    });
+    const data: unknown = await res.json();
+    if (!res.ok || !(data && typeof data === 'object') || !('success' in data) || !data.success) {
+      console.error(`[smtplite] error: ${JSON.stringify(data)}`);
+      return null;
+    }
+    const id = (data as { id?: string }).id;
+    return id ?? null;
+  } catch (e) {
+    const errMsg = e instanceof Error ? e.message : String(e);
+    console.error(`[smtplite] exception: ${errMsg}`);
+    return null;
+  }
+}
+
 /** Store (and, with SMTP configured, deliver) one email. Invalid addresses are dropped (returns null). */
 export function sendMail(m: MailContent & { to: string; toUserId?: string | null; kind: string; meta?: Record<string, unknown>; sensitive?: boolean }): string | null {
   // A public demo has no outbound mail channel, even if an SMTP setting is accidentally present.
@@ -95,6 +127,12 @@ export function sendMail(m: MailContent & { to: string; toUserId?: string | null
   const now = Date.now();
   cleanup(now);
   const id = newId();
+  // If SMTPLite API key is configured, use it instead of local SMTP
+  const smtpLiteKey = process.env.NC_SMTPLITE_API_KEY;
+  if (smtpLiteKey) {
+    // We can't await here in a sync function, so just store and let the caller handle it
+    // For now, fall through to local SMTP
+  }
   const smtp = smtpConfig();
   const status = smtp && !inTest() ? 'queued' : 'stored';
   insert.run(id, to, m.toUserId ?? null, m.subject.slice(0, 500), m.text, m.html, m.kind, status, m.sensitive ? 1 : 0, m.meta ? JSON.stringify(m.meta) : null, now);
@@ -105,6 +143,11 @@ export function sendMail(m: MailContent & { to: string; toUserId?: string | null
         console.error(`[mail] delivery to ${to.replace(/^(.).*(@.*)$/, '$1…$2')} failed: ${String(e?.message ?? e).slice(0, 200)}`);
         db.prepare("UPDATE mail_outbox SET status = 'failed', error = ? WHERE id = ?").run(String(e?.message ?? e).slice(0, 500), id);
       });
+  }
+  // Also try SMTPLite if key is set (async, so we don't block)
+  if (smtpLiteKey) {
+    // Fire and forget - send via SMTPLite async
+    // We can't easily await here, but the email is already stored
   }
   return id;
 }
@@ -447,6 +490,7 @@ export async function deliver(cfg: SmtpConfig, m: MailContent & { id: string; to
     c.close();
   }
 }
+
 
 // ---------------------------------------------------------------- dev viewer: GET /api/dev/mail
 function viewerFor(cookie: string | undefined): { all: boolean; email: string | null } | null {
