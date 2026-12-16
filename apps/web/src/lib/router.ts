@@ -53,12 +53,21 @@ function sidebarFromSearch(q: URLSearchParams): boolean | null {
   return v === '1' || v === 'true' || v === 'open';
 }
 
+function typingFromSearch(q: URLSearchParams): boolean | null {
+  const raw = q.get('typing');
+  if (raw === null) return null;
+  const v = raw.toLowerCase();
+  return v === '1' || v === 'true';
+}
+
 export interface Location {
   route: Route;
   peek: { pageId: string; mode: 'side_peek' | 'center_peek' } | null;
   hash: string;
   /** `?sidebar=1` is open, `?sidebar=0` is closed, absent is null (use the saved default). */
   sidebar: boolean | null;
+  /** `?typing=1` is typing, absent is not typing */
+  typing: boolean | null;
 }
 export function parseLocation(pathname: string, search: string, hash: string): Location {
   const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
@@ -95,7 +104,7 @@ export function parseLocation(pathname: string, search: string, hash: string): L
     const uid = !id && parts.length === 2 && /^[A-Za-z][A-Za-z0-9-]{0,9}-\d{1,9}$/.test(parts[1]) ? parts[1] : null;
     route = id ? { name: 'page', domain: parts[0], pageId: id } : uid ? { name: 'uniqueId', domain: parts[0], uid } : { name: 'notfound' };
   }
-  return { route, peek, hash: hash.replace(/^#/, ''), sidebar: sidebarFromSearch(q) };
+  return { route, peek, hash: hash.replace(/^#/, ''), sidebar: sidebarFromSearch(q), typing: typingFromSearch(q) };
 }
 
 let current = parseLocation(location.pathname, location.search, location.hash);
