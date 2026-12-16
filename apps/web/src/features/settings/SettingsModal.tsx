@@ -47,7 +47,7 @@ interface NavItem {
   keywords: string[];
 }
 
-function navGroups(): { title: string; items: NavItem[] }[] {
+export function navGroups(): { title: string; items: NavItem[] }[] {
   return [
     {
       title: t('lp.settings.account', 'Account'),
@@ -109,7 +109,7 @@ const ADMIN_FALLBACK: Partial<Record<SettingsKey, SettingsKey>> = {
 
 export interface NavAccess { admin: boolean; owner: boolean; enterprise: boolean }
 
-function visible(it: NavItem, a: NavAccess): boolean {
+export function visible(it: NavItem, a: NavAccess): boolean {
   if (it.owner) return a.owner;
   if (it.admin) return a.admin || (!!it.enterpriseMembers && a.enterprise);
   return true;
@@ -135,6 +135,38 @@ function sectionLocation(key: string, userName: string): string {
     if (it) return `${g.title} / ${it.key === 'account' ? userName : it.label}`;
   }
   return '';
+}
+
+/** Shared by the desktop modal and the mobile route page so both render identical section content. */
+export function renderSettingsSection(section: string): ReactNode {
+  switch (section) {
+    case 'account': return <AccountSection />;
+    case 'preferences': return <PreferencesSection />;
+    case 'notifications': return <NotificationsSection />;
+    case 'mail-calendar': return <MailCalendarSection />;
+    case 'general': return <GeneralSection />;
+    case 'members': return <PeopleSection />;
+    case 'teamspaces': return <TeamspacesSection />;
+    case 'sidebar': return <SidebarPresetsSection />;
+    case 'analytics': return <AnalyticsSection />;
+    case 'audit-log': return <AuditLogSection />;
+    case 'content-search': return <ContentSearchSection />;
+    case 'security': return <SecuritySection />;
+    case 'identity': return <IdentitySection />;
+    case 'import': return <ImportSection />;
+    case 'lit-ai': return <LitAISection />;
+    case 'meeting-notes': return <MeetingNotesSection />;
+    case 'connections': return <ConnectionsSection />;
+    case 'lit-mcp': return <LitMcpSection />;
+    case 'verified-pages': return <VerifiedPagesSection />;
+    case 'public-pages': return <PublicPagesSection />;
+    case 'emoji': return <EmojiSection />;
+    case 'developers': return <DeveloperSection />;
+    case 'requests': return <RequestsSection />;
+    case 'billing': return <BillingSection />;
+    case 'plans': return <PlansSection />;
+    default: return <AccountSection />;
+  }
 }
 
 export function SettingsModal() {
@@ -204,34 +236,7 @@ export function SettingsModal() {
     useSettingsFocus.getState().focus(h);
   };
 
-  let body: ReactNode;
-  switch (section) {
-    case 'account': body = <AccountSection />; break;
-    case 'preferences': body = <PreferencesSection />; break;
-    case 'notifications': body = <NotificationsSection />; break;
-    case 'mail-calendar': body = <MailCalendarSection />; break;
-    case 'general': body = <GeneralSection />; break;
-    case 'members': body = <PeopleSection />; break;
-    case 'teamspaces': body = <TeamspacesSection />; break;
-    case 'sidebar': body = <SidebarPresetsSection />; break;
-    case 'analytics': body = <AnalyticsSection />; break;
-    case 'audit-log': body = <AuditLogSection />; break;
-    case 'content-search': body = <ContentSearchSection />; break;
-    case 'security': body = <SecuritySection />; break;
-    case 'identity': body = <IdentitySection />; break;
-    case 'import': body = <ImportSection />; break;
-    case 'lit-ai': body = <LitAISection />; break;
-    case 'meeting-notes': body = <MeetingNotesSection />; break;
-    case 'connections': body = <ConnectionsSection />; break;
-    case 'lit-mcp': body = <LitMcpSection />; break;
-    case 'verified-pages': body = <VerifiedPagesSection />; break;
-    case 'public-pages': body = <PublicPagesSection />; break;
-    case 'emoji': body = <EmojiSection />; break;
-    case 'developers': body = <DeveloperSection />; break;
-    case 'requests': body = <RequestsSection />; break;
-    case 'billing': body = <BillingSection />; break;
-    case 'plans': body = <PlansSection />; break;
-  }
+  const body = renderSettingsSection(section);
 
   return createPortal(
     <div className="lit-space-settings">

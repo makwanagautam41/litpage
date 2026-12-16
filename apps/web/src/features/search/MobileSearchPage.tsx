@@ -206,8 +206,6 @@ export function MobileSearchPage() {
     else if (r.kind === 'templates' && r.templateId) navigate(`/${domain}/marketplace/templates/${encodeURIComponent(r.templateId)}`);
   };
 
-  const close = () => navigate(`/${domain}/library/recents`);
-
   const rowIcon = (r: Result) => {
     if (r.kind === 'pages') return <PageIcon block={records.get<BlockRecord>('block', r.pageId ?? '')} size={19} />;
     if (r.kind === 'people') return <Icon name="person" size={19} />;
@@ -217,13 +215,6 @@ export function MobileSearchPage() {
 
   return (
     <div className="nc-msearch">
-      <div className="nc-msearch-head">
-        <button type="button" className="nc-msearch-close" onClick={close} aria-label={t('lp.shell.close', 'Close')} title={t('lp.shell.close', 'Close')}>
-          <Icon name="x" size={20} />
-        </button>
-        <div className="nc-msearch-title">{t('lp.search.search_litpage', 'Search')}</div>
-      </div>
-
       <div className="nc-msearch-input-wrap">
         <Icon name="search" size={18} className="nc-msearch-icon" />
         <input

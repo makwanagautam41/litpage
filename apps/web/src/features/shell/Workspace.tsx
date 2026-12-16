@@ -16,6 +16,7 @@ import { MeetingsPage } from '../home/MeetingsPage.tsx';
 import { LibraryPage } from '../home/LibraryPage.tsx';
 import { MobileSearchPage } from '../search/MobileSearchPage.tsx';
 import { MarketplacePage } from '../templates/MarketplacePage.tsx';
+import { MobileSettingsPage } from '../settings/MobileSettingsPage.tsx';
 import { PeoplePage } from '../home/PeoplePage.tsx';
 import { MyTasksPage } from '../home/MyTasksPage.tsx';
 import { UniqueIdRedirect } from '../database/uniqueIdRoute.tsx';
@@ -40,11 +41,29 @@ export function Workspace() {
   const sidebarOpen = useUI((s) => s.sidebarOpen);
   const sidebarWidth = useUI((s) => s.sidebarWidth);
   const demo = useSession((s) => s.demoMode);
+  const [mobileViewport, setMobileViewport] = useState(() => window.innerWidth < 600);
+  useEffect(() => {
+    const onResize = () => setMobileViewport(window.innerWidth < 600);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const pageId = route.name === 'page' ? route.pageId : null;
   const loaded = usePageLoader(pageId);
   useApplyUserSettings();
   useSessionHousekeeping();
+
+  // Mobile settings actions dispatch an event from the UI store instead of opening the desktop modal.
+  useEffect(() => {
+    const onMobileSettings = (e: Event) => {
+      const section = (e as CustomEvent<{ section?: string }>).detail?.section;
+      const d = spaceDomain(useSession.getState().spaceId);
+      useUI.getState().set({ sidebarOpen: false, sidebarPeek: false });
+      navigate(section && section !== 'account' ? `/${d}/settings/${section}` : `/${d}/settings`);
+    };
+    window.addEventListener('nc:mobile-settings', onMobileSettings);
+    return () => window.removeEventListener('nc:mobile-settings', onMobileSettings);
+  }, []);
 
   // "/" and "/<domain>" land on Library › Recents by default.
   // /invite/<code> (or an invite remembered across login) → join that workspace
@@ -111,6 +130,9 @@ export function Workspace() {
         return <LibraryPage />;
       case 'search':
         return <MobileSearchPage />;
+      case 'settings':
+        // Phones only: desktop keeps the existing modal and never renders this route page.
+        return mobileViewport ? <MobileSettingsPage section={route.section} /> : null;
       case 'marketplace':
         return <MarketplacePage tab={route.tab} />;
       case 'people':
@@ -126,7 +148,7 @@ export function Workspace() {
       default:
         return null;
     }
-  }, [route, loaded]);
+  }, [route, loaded, mobileViewport]);
 
   return (
     <div className="lit-app-inner" style={{ ['--sidebar-width' as any]: `${sidebarOpen ? sidebarWidth : 0}px` }}>

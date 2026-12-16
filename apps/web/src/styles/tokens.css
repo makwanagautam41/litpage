@@ -532,6 +532,7 @@
   --lp-code-block-bg: #111111;
   --lp-timeline-bg: #0a0a0a;
   --lp-popover-background: #111111;
+  --lp-popover-translucent-bg: rgb(17 17 17 / 0.88);
   --lp-button-group-background: #1a1a1a;
   --lp-button-neutral-bg: #111111;
   --lp-button-neutral-hover-bg: #1f1f1f;
@@ -588,4 +589,29 @@
   --lp-shadow-outset-medium: 0 0 0 1px rgb(255 255 255 / 0.08), 0 6px 16px rgb(0 0 0 / 0.45);
   --lp-shadow-outset-large: 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 32px rgb(0 0 0 / 0.55);
   --lp-shadow-outset-screen: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 52px rgb(0 0 0 / 0.65);
+
+  /* legacy gray/zinc roles now follow the same near-black scale (no blue, no pure black) */
+  --lp-gray-bg-accent: #1f1f1f;
+  --lp-gray-bg-accent-secondary: #2e2e2e;
+  --lp-gray-bg-primary: rgb(10 10 10 / 0.45);
+  --lp-gray-bg-secondary: rgb(17 17 17 / 0.65);
+  --lp-gray-bg-tertiary: rgb(26 26 26 / 0.9);
+  --lp-gray-bg-interactive-transparent: rgb(255 255 255 / 0.06);
+  --lp-gray-bg-primary-transparent: rgb(255 255 255 / 0.035);
+  --lp-gray-bg-secondary-transparent: rgb(255 255 255 / 0.09);
+  --lp-gray-bg-tertiary-transparent: rgb(255 255 255 / 0.14);
+  --lp-gray-icon-accent: #ededed;
+  --lp-gray-icon-secondary: #a1a1a1;
+  --lp-gray-icon-tertiary: #707070;
+  --lp-gray-text-accent: #ededed;
+  --lp-gray-text-primary: #ededed;
+  --lp-gray-text-secondary: #a1a1a1;
+  --lp-gray-text-tertiary: #707070;
+  --lp-gray-border-primary: #2e2e2e;
+  --lp-gray-border-primary-transparent: rgb(255 255 255 / 0.14);
+  --lp-gray-border-secondary-transparent: rgb(255 255 255 / 0.09);
+  --lp-badge-neutral-bg: rgb(255 255 255 / 0.07);
+  --lp-badge-neutral-subtle-bg: rgb(255 255 255 / 0.04);
+  --lp-marketplace-editorial-neutral-bg: rgb(17 17 17 / 0.65);
+  --lp-button-box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4);
 }

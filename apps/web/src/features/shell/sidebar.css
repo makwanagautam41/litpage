@@ -334,16 +334,16 @@
   .nc-sb-mobile-backdrop { opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
   .nc-sb-mobile-backdrop.open { opacity: 1; pointer-events: auto; }
   .nc-sb-mobile-close {
-    width: auto;
+    width: 34px;
     height: 34px;
-    padding: 0 12px 0 8px;
-    gap: 6px;
+    padding: 0;
     border-radius: 9999px;
     border: 1px solid var(--lp-border-primary);
     background: var(--lp-bg-elevated, var(--lp-bg-secondary));
     color: var(--lp-text-secondary);
   }
-  .nc-sb-mobile-close-label { font-size: 13px; font-weight: 500; line-height: 20px; }
+  /* the bottom bar owns sidebar opening on phones; hide the topbar hamburger */
+  .nc-topbar-sidebar-btn { display: none !important; }
 }
 
 .nc-sb-view-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lp-icon-secondary); }

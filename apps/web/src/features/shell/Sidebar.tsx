@@ -229,7 +229,6 @@ function SidebarHeader({ mobile, onCloseMobile }: { mobile?: boolean; onCloseMob
             onClick={onClose}
           >
             <Icon name={mobile ? 'x' : 'sidebarLeft'} size={20} style={{ color: 'var(--lp-icon-secondary)' }} />
-            {mobile && <span className="nc-sb-mobile-close-label">{t('lp.shell.close', 'Close')}</span>}
           </div>
         </div>
         <div className="nc-sb-header-actions">

@@ -26,6 +26,7 @@ export type Route =
   | { name: 'meetings'; domain: string }
   | { name: 'library'; domain: string; tab?: string }
   | { name: 'search'; domain: string }
+  | { name: 'settings'; domain: string; section?: string }
   | { name: 'marketplace'; domain: string; tab?: string }
   | { name: 'people'; domain: string; userId?: string }
   | { name: 'tasks'; domain: string }
@@ -46,7 +47,7 @@ export interface Location {
   hash: string;
 }
 
-const SPECIAL = new Set(['chat', 'meetings', 'library', 'search', 'marketplace', 'people', 'tasks', 'developers']);
+const SPECIAL = new Set(['chat', 'meetings', 'library', 'search', 'settings', 'marketplace', 'people', 'tasks', 'developers']);
 
 function sidebarFromSearch(q: URLSearchParams): boolean | null {
   const raw = q.get('sidebar');
@@ -96,6 +97,7 @@ export function parseLocation(pathname: string, search: string, hash: string): L
     if (parts[1] === 'chat') route = { name: 'chat', domain, chatId: parts[2] };
     else if (parts[1] === 'meetings') route = { name: 'meetings', domain };
     else if (parts[1] === 'search') route = { name: 'search', domain };
+    else if (parts[1] === 'settings') route = { name: 'settings', domain, section: parts[2] };
     else if (parts[1] === 'marketplace') route = { name: 'marketplace', domain, tab: parts[2] };
     else if (parts[1] === 'people') route = { name: 'people', domain, userId: parts[2] };
     else if (parts[1] === 'tasks') route = { name: 'tasks', domain };

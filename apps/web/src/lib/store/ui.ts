@@ -123,7 +123,15 @@ export const useUI = create<UIState>((set, get) => ({
     }
     set({ theme: t, resolvedDark: applyTheme(t) });
   },
-  openSettings: (section) => set({ settingsOpen: true, settingsSection: section ?? get().settingsSection }),
+  openSettings: (section) => {
+    // Phones get a route-based settings page instead of the desktop modal. Workspace listens for
+    // this event and navigates; desktop behaviour is unchanged.
+    if (typeof window !== 'undefined' && window.innerWidth < 600) {
+      window.dispatchEvent(new CustomEvent('nc:mobile-settings', { detail: { section: section ?? get().settingsSection } }));
+      return;
+    }
+    set({ settingsOpen: true, settingsSection: section ?? get().settingsSection });
+  },
   setPresence: (pageId, viewers) => set({ presence: { ...get().presence, [pageId]: viewers } }),
   setConnection: (connection) => set({ connection }),
   toast: (message, action) => {
