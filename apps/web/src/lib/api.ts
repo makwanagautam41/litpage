@@ -1,4 +1,6 @@
 
+import { offlineGetRpc, offlineSetRpc } from './offline.ts';
+
 export const clientId = crypto.randomUUID();
 
 /** Base URL of the API server when the web app is hosted separately (VITE_API_URL, e.g. https://api.example.com). Empty = same origin. */
@@ -30,22 +32,45 @@ export class ApiError extends Error {
   }
 }
 
+const OFFLINE_READS = new Set([
+  'loadAccountData', 'listRecentPages', 'getSidebarChildren', 'getLibraryPageMeta',
+  'fetchRecords', 'getSharedWithMe', 'getLibraryMeetingNotes',
+]);
+
+function rpcCacheKey(name: string, body: unknown): string {
+  return `${name}:${JSON.stringify(body ?? {})}`;
+}
+
 export async function api<T = any>(name: string, body: unknown = {}, init?: { signal?: AbortSignal }): Promise<T> {
-  const res = await fetch(apiUrl(`/api/rpc/${name}`), {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-lit-client-id': clientId },
-    body: JSON.stringify(body ?? {}),
-    credentials: 'include',
-    signal: init?.signal,
-  });
-  let json: any = {};
+  const cacheKey = OFFLINE_READS.has(name) ? rpcCacheKey(name, body) : null;
   try {
-    json = await res.json();
-  } catch {
-    /* empty body */
+    const res = await fetch(apiUrl(`/api/rpc/${name}`), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-lit-client-id': clientId },
+      body: JSON.stringify(body ?? {}),
+      credentials: 'include',
+      signal: init?.signal,
+    });
+    let json: any = {};
+    try {
+      json = await res.json();
+    } catch {
+      /* empty body */
+    }
+    if (!res.ok) throw new ApiError(res.status, json?.name ?? 'Error', json?.message ?? res.statusText, json);
+    if (cacheKey) offlineSetRpc(cacheKey, json);
+    return json as T;
+  } catch (error) {
+    // Writes are never served from cache: they must reach the server (or stay in the outbox).
+    // Reads fall back to cache only for network/server failures — a 4xx means the caller must
+    // handle it (e.g. re-authenticate) rather than seeing another user's stale data.
+    const clientError = error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429;
+    if (cacheKey && !clientError) {
+      const cached = offlineGetRpc<T>(cacheKey);
+      if (cached !== undefined) return cached;
+    }
+    throw error;
   }
-  if (!res.ok) throw new ApiError(res.status, json?.name ?? 'Error', json?.message ?? res.statusText, json);
-  return json as T;
 }
 
 /** `blockId`: the block the file goes into (Settings › Audit log "Uploaded {fileName} to {pageName}"). */

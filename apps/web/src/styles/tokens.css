@@ -515,3 +515,77 @@
   --lp-red-border-primary-transparent: rgb(251 113 133 / 0.26);
   --lp-red-border-secondary-transparent: rgb(251 113 133 / 0.18);
 }
+
+/* Vercel-inspired dark palette: near-black layers (never pure #000), tight neutral grays and a
+   cool blue accent. Applied on top of .lit-dark-theme so every existing token keeps its meaning. */
+.lit-dark-theme {
+  /* surfaces — near black, stepped like Vercel's geist scale */
+  --lp-bg-primary: #0a0a0a;
+  --lp-bg-secondary: #111111;
+  --lp-bg-tertiary: #1a1a1a;
+  --lp-bg-elevated: #111111;
+  --lp-bg-accent: #1a1a1a;
+  --lp-bg-interactive: #1f1f1f;
+  --lp-gray-bg-primary: rgb(10 10 10 / 0.45);
+  --lp-gray-bg-secondary: rgb(17 17 17 / 0.65);
+  --lp-gray-bg-tertiary: rgb(26 26 26 / 0.9);
+  --lp-code-block-bg: #111111;
+  --lp-timeline-bg: #0a0a0a;
+  --lp-popover-background: #111111;
+  --lp-button-group-background: #1a1a1a;
+  --lp-button-neutral-bg: #111111;
+  --lp-button-neutral-hover-bg: #1f1f1f;
+  --lp-calendar-item-background: #1a1a1a;
+
+  /* borders */
+  --lp-border-primary: #2e2e2e;
+  --lp-border-secondary: #1f1f1f;
+  --lp-border-accent: #3d3d3d;
+  --lp-border-strong: #525252;
+
+  /* text + icons */
+  --lp-text-primary: #ededed;
+  --lp-text-secondary: #a1a1a1;
+  --lp-text-tertiary: #707070;
+  --lp-text-accent: #ededed;
+  --lp-text-disabled: #525252;
+  --lp-icon-primary: #ededed;
+  --lp-icon-secondary: #a1a1a1;
+  --lp-icon-tertiary: #707070;
+  --lp-icon-disabled: #525252;
+  --lp-navigation-active-indicator: #ededed;
+  --lp-heading-emphasis-text: #ffffff;
+  --lp-auth-monochrome-foreground: #ededed;
+  --lp-regular-emoji-color: #ededed;
+  --lp-sidebar-secondary-color: #a1a1a1;
+  --lp-bg-inverse: #ededed;
+  --lp-text-inverse-primary: #0a0a0a;
+
+  /* blue accent → Vercel blue */
+  --lp-blue-bg-accent: #0070f3;
+  --lp-blue-bg-accent-secondary: #3291ff;
+  --lp-blue-border-accent: #0070f3;
+  --lp-blue-icon-accent: #3291ff;
+  --lp-blue-text-accent: #3291ff;
+  --lp-blue-button-hover-background: #3291ff;
+  --lp-blue-button-pressed-background: #0060d0;
+  --lp-blue-text-inverse-primary: #ffffff;
+  --lp-button-focus-ring: 0 0 0 1px rgb(10 10 10) inset, 0 0 0 3px rgb(50 145 255 / 0.7);
+  --lp-input-focus-ring: 0 0 0 1px rgb(10 10 10) inset, 0 0 0 3px rgb(50 145 255 / 0.7);
+  --lp-focus-shadow: 0 0 0 1px rgb(50 145 255 / 0.65) inset, 0 0 0 2px rgb(50 145 255 / 0.38);
+
+  /* subtle white-alpha interactive layers */
+  --lp-bg-interactive-transparent: rgb(255 255 255 / 0.06);
+  --lp-bg-secondary-transparent: rgb(255 255 255 / 0.04);
+  --lp-bg-tertiary-transparent: rgb(255 255 255 / 0.09);
+  --lp-border-primary-transparent: rgb(255 255 255 / 0.14);
+  --lp-border-secondary-transparent: rgb(255 255 255 / 0.09);
+  --lp-border-strong-transparent: rgb(255 255 255 / 0.3);
+  --lp-button-hover-background-transparent: rgb(255 255 255 / 0.08);
+
+  /* shadows step down to match the darker surfaces */
+  --lp-shadow-outset-small: 0 0 0 1px rgb(255 255 255 / 0.08), 0 3px 10px rgb(0 0 0 / 0.4);
+  --lp-shadow-outset-medium: 0 0 0 1px rgb(255 255 255 / 0.08), 0 6px 16px rgb(0 0 0 / 0.45);
+  --lp-shadow-outset-large: 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 32px rgb(0 0 0 / 0.55);
+  --lp-shadow-outset-screen: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 52px rgb(0 0 0 / 0.65);
+}

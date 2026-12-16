@@ -7,6 +7,7 @@ import { api } from '../../lib/api.ts';
 import { navigate, useLocation } from '../../lib/router.ts';
 import { useSession } from '../../lib/store/session.ts';
 import { disconnectRealtime } from '../../lib/store/sync.ts';
+import { clearOffline } from '../../lib/offline.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { t } from './i18n.ts';
 
@@ -62,6 +63,7 @@ export async function openAddAccount(): Promise<void> {
     /* ignore */
   }
   disconnectRealtime();
+  clearOffline();
   useSession.setState({ status: 'anonymous' });
   navigate('/login?add=1');
 }
@@ -69,6 +71,7 @@ export async function openAddAccount(): Promise<void> {
 /** Switch to another signed-in account (optionally straight into one of its workspaces). */
 export async function switchAccount(userId: string, spaceId?: string): Promise<void> {
   await api('switchAccount', { userId });
+  clearOffline();
   try {
     if (spaceId) localStorage.setItem('nc:lastSpaceId', spaceId);
   } catch {
@@ -82,6 +85,7 @@ export async function logoutAllAccounts(): Promise<void> {
     await api('logoutAllAccounts');
   } finally {
     disconnectRealtime();
+    clearOffline();
     location.href = '/login';
   }
 }

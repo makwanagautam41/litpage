@@ -7,6 +7,7 @@ import type { SpaceRecord } from '@nc/shared/records.ts';
 import { useCurrentSpace, useCurrentUser } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/store/session.ts';
 import { useUI } from '../../lib/store/ui.ts';
+import { pushSidebarOpen, replaceSidebarClosed } from '../../lib/sidebarHistory.ts';
 import { navigate, openPage, pageUrl, spaceDomain, useLocation } from '../../lib/router.ts';
 import { Icon } from '../../components/Icon.tsx';
 import { openOverlay } from '../../components/overlay.tsx';
@@ -27,7 +28,7 @@ import {
   switchWorkspace, useHasUnseenRelease, userSpaces,
 } from './sidebar/menus.tsx';
 import { openWorkspaceMenu } from './sidebar/WorkspaceMenu.tsx';
-import { pageTitle } from '../page/pageActions.ts';
+import { newPage, pageTitle } from '../page/pageActions.ts';
 import { records } from '../../lib/store/records.ts';
 import './sidebar.css';
 
@@ -48,15 +49,8 @@ function useIsMobile() {
 }
 
 function setMobileSidebarUrl(open: boolean) {
-  const u = new URL(location.href);
-  if (open) u.searchParams.set('sidebar', 'open');
-  else u.searchParams.delete('sidebar');
-  const next = u.pathname + u.search + u.hash;
-  const cur = location.pathname + location.search + location.hash;
-  if (next !== cur) {
-    history.replaceState(null, '', next);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  }
+  if (open) pushSidebarOpen();
+  else replaceSidebarClosed();
 }
 
 export function Sidebar() {
@@ -95,6 +89,7 @@ export function Sidebar() {
     useUI.getState().set({ sidebarOpen: true, sidebarPeek: false });
     setMobileSidebarUrl(true);
   };
+
 
   const startResize = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -160,6 +155,7 @@ export function Sidebar() {
         </div>
         {docked && <Resizer onPointerDown={startResize} width={w} />}
       </nav>
+      <MobileBottomBar onOpenSidebar={openMobile} />
     </>
   );
 }
@@ -290,6 +286,47 @@ export function InboxBadge({ variant = 'red' }: { variant?: 'red' | 'gray' }) {
   const count = useUI((s) => (s as unknown as { inboxUnread?: number }).inboxUnread) ?? 0;
   if (!count) return null;
   return <div className={`nc-sb-badge ${variant}`}><span>{count > 99 ? '99+' : count}</span></div>;
+}
+
+// ---------------- mobile bottom bar ----------------
+function MobileBottomBar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
+  const { route } = useLocation();
+  const spaceId = useSession((s) => s.spaceId);
+  const domain = spaceDomain(spaceId);
+  const libTab = route.name === 'library' ? (route.tab ?? 'recents') : null;
+
+  const go = (path: string) => {
+    if (window.innerWidth < MOBILE_BREAKPOINT) useUI.getState().set({ sidebarOpen: false, sidebarPeek: false });
+    navigate(path);
+  };
+
+  const isRecents = route.name === 'library' && (libTab === 'recents' || !libTab);
+  const isFavorites = route.name === 'library' && libTab === 'favorites';
+  const isSearch = useUI((s) => s.searchOpen);
+
+  return (
+    <nav className="nc-bottom-bar" aria-label={t('lp.shell.main_navigation', 'Main navigation')}>
+      <button type="button" className={`nc-bottom-bar-item ${isRecents ? 'active' : ''}`} onClick={() => go(`/${domain}/library/recents`)} aria-label={t('lp.shell.recents', 'Recents')} aria-current={isRecents ? 'page' : undefined}>
+        <Icon name="clock" size={22} />
+        <span className="nc-bottom-bar-label">{t('lp.shell.recents', 'Recents')}</span>
+      </button>
+      <button type="button" className={`nc-bottom-bar-item ${isSearch ? 'active' : ''}`} onClick={() => useUI.getState().set({ searchOpen: true, searchMode: 'search' })} aria-label={t('lp.shell.search', 'Search')}>
+        <Icon name="magnifyingGlassSmall" size={22} />
+        <span className="nc-bottom-bar-label">{t('lp.shell.search', 'Search')}</span>
+      </button>
+      <button type="button" className="nc-bottom-bar-item nc-bottom-bar-create" onClick={() => newPage({ kind: 'private' })} aria-label={t('lp.shell.new_page', 'New page')} data-tooltip={t('lp.shell.new_page', 'New page')}>
+        <span className="nc-bottom-bar-plus"><Icon name="plus" size={22} /></span>
+      </button>
+      <button type="button" className={`nc-bottom-bar-item ${isFavorites ? 'active' : ''}`} onClick={() => go(`/${domain}/library/favorites`)} aria-label={t('lp.shell.favorites', 'Favorites')} aria-current={isFavorites ? 'page' : undefined}>
+        <Icon name="star" size={22} />
+        <span className="nc-bottom-bar-label">{t('lp.shell.favorites', 'Favorites')}</span>
+      </button>
+      <button type="button" className="nc-bottom-bar-item" onClick={onOpenSidebar} aria-label={t('lp.shell.sidebar', 'Sidebar')}>
+        <Icon name="menu" size={22} />
+        <span className="nc-bottom-bar-label">{t('lp.shell.menu', 'Menu')}</span>
+      </button>
+    </nav>
+  );
 }
 
 // ---------------- tabs + body ----------------

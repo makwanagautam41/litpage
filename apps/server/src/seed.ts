@@ -26,7 +26,7 @@ export function createUser(userId: string, email: string, name = ''): UserRecord
     save('user_root', root);
     const settings: UserSettingsRecord = {
       id: userId, version: 0,
-      settings: { locale: 'en-US', time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, start_day_of_week: 0, preferred_theme: 'system' },
+      settings: { locale: 'en-US', time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, start_day_of_week: 0, preferred_theme: 'dark' },
     };
     save('user_settings', settings);
     return user;

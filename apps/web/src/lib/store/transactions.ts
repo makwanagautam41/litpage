@@ -5,6 +5,7 @@ import type { Pointer, Table } from '@nc/shared/records.ts';
 import type { TextSplice } from '@nc/shared/textmerge.ts';
 import { api, ApiError } from '../api.ts';
 import { records } from './records.ts';
+import { offlineGetOutbox, offlineSetOutbox } from '../offline.ts';
 import { markTyping } from './typing.ts';
 
 export interface SelectionSnapshot {
@@ -84,6 +85,7 @@ class TransactionManager {
   private redoStack: HistoryEntry[] = [];
   private saveListeners = new Set<SaveListener>();
   private lastError: string | null = null;
+  private offlineTimer: ReturnType<typeof setTimeout> | null = null;
   onError: ((message: string) => void) | null = null;
   onSelectionRestore: ((sel: SelectionSnapshot | undefined) => void) | null = null;
 
@@ -179,8 +181,32 @@ class TransactionManager {
     this.schedule();
   }
 
+  /** Requeue transactions that were still unsent at the previous load. */
+  restoreOutbox(saved: unknown) {
+    if (!Array.isArray(saved)) return;
+    this.outbox = saved.filter((tx): tx is Transaction => !!tx && typeof tx === 'object' && Array.isArray((tx as Transaction).operations));
+    if (this.outbox.length) this.schedule();
+  }
+
+  saveOfflineNow() {
+    if (this.offlineTimer) {
+      clearTimeout(this.offlineTimer);
+      this.offlineTimer = null;
+    }
+    offlineSetOutbox(this.outbox);
+  }
+
+  private saveOutbox() {
+    if (this.offlineTimer) return;
+    this.offlineTimer = setTimeout(() => {
+      this.offlineTimer = null;
+      offlineSetOutbox(this.outbox);
+    }, 200);
+  }
+
   private schedule() {
     this.emit();
+    this.saveOutbox();
     if (this.timer || this.inflight) return;
     this.timer = setTimeout(() => {
       this.timer = null;
@@ -200,6 +226,7 @@ class TransactionManager {
         records.ackTransactions(ids);
       });
       this.lastError = null;
+      offlineSetOutbox(this.outbox);
     } catch (e) {
       if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) {
         records.rejectTransactions(ids);
@@ -209,6 +236,7 @@ class TransactionManager {
         // network/server failure: retry later, keeping order
         this.outbox.unshift(...batch);
         this.lastError = 'offline';
+        offlineSetOutbox(this.outbox);
         this.inflight = false;
         setTimeout(() => void this.flush(), 2000);
         this.emit();
@@ -236,6 +264,9 @@ class TransactionManager {
 }
 
 export const transactions = new TransactionManager();
+transactions.restoreOutbox(offlineGetOutbox());
+window.addEventListener('pagehide', () => transactions.saveOfflineNow());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') transactions.saveOfflineNow(); });
 
 window.addEventListener('beforeunload', (e) => {
   if (transactions.pendingCount() > 0) {

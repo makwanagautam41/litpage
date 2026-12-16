@@ -195,7 +195,7 @@ export function SectionShell({ section, children, actions, viewAll, dropTarget, 
                 data-tooltip={t('lp.shell.open_library', 'Open Library')}
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/${spaceDomain(spaceId)}/library/${libTab}`);
+                  navigateToLibraryTab(spaceId, libTab);
                 }}
               >
                 <Icon name="arrowDiagonalUpRightSmall" size={16} />
@@ -258,7 +258,12 @@ function PageList({ ids, limit, ctx, section, viewAllWhenTruncated, empty }: {
 function ViewAllRowFor({ section }: { section: SidebarSection }) {
   const spaceId = useSession((s) => s.spaceId);
   const tab = SECTION_LIBRARY_TAB[section.type] ?? 'recents';
-  return <ViewAllRow onClick={() => navigate(`/${spaceDomain(spaceId)}/library/${tab}`)} />;
+  return <ViewAllRow onClick={() => navigateToLibraryTab(spaceId, tab)} />;
+}
+
+/** Library navigation from the sidebar drawer: close the drawer and drop its URL state. */
+function navigateToLibraryTab(spaceId: string | null, tab: string) {
+  navigate(`/${spaceDomain(spaceId)}/library/${tab}`);
 }
 
 // ---------------- section bodies ----------------

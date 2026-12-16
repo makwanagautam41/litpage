@@ -86,7 +86,7 @@ export const PREF_DEFAULTS: Required<Pick<UserPrefs,
   'time_zone_auto' | 'open_links_desktop' | 'start_page' | 'view_history' | 'profile_discoverable' | 'support_access' | 'notify_meeting_join' |
   'notify_meeting_transcribed' | 'notify_meeting_summarized' | 'email_activity' | 'email_always' | 'email_page_updates' | 'email_workspace_digest' |
   'meeting_auto_share' | 'meeting_auto_consent' | 'developer_mode'>> = {
-  preferred_theme: 'system',
+  preferred_theme: 'dark',
   high_contrast: 'system',
   enter_new_line: false,
   number_format: 'default',

@@ -1,6 +1,6 @@
 import React from 'react';
-import { useUI } from './lib/store/ui';
-import { useLocation } from './lib/router';
+import { useUI } from '../lib/store/ui.ts';
+import { useLocation } from '../lib/router.ts';
 
 export function SidebarDemo() {
   const open = useUI((s) => s.sidebarOpen);

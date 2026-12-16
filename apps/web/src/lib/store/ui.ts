@@ -76,9 +76,9 @@ function applyTheme(t: Theme) {
 
 const initialTheme = (() => {
   try {
-    return (localStorage.getItem('nc:theme') as Theme) || 'system';
+    return (localStorage.getItem('nc:theme') as Theme) || 'dark';
   } catch {
-    return 'system' as Theme;
+    return 'dark' as Theme;
   }
 })();
 

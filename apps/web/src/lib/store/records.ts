@@ -2,6 +2,7 @@
 // Displayed value = pending local operations applied on top of the last known server value, so
 // optimistic edits survive remote updates (rebase) and are dropped once the server acknowledges them.
 import { applyOperation, type Operation } from '@nc/shared/ops.ts';
+import { offlineGetRecords, offlineSetRecords } from '../offline.ts';
 import type { BaseRecord, RecordMap, Role, Table } from '@nc/shared/records.ts';
 
 interface Entry {
@@ -20,6 +21,7 @@ class RecordStore {
   private anyListeners = new Set<(keys: string[]) => void>();
   private batchDepth = 0;
   private dirty = new Set<string>();
+  private offlineTimer: ReturnType<typeof setTimeout> | null = null;
 
   key(table: Table, id: string) {
     return `${table}:${id}`;
@@ -138,6 +140,26 @@ class RecordStore {
     return false;
   }
 
+  /** Restore the last locally cached view of the records (including unsent optimistic edits). */
+  restoreOffline() {
+    const saved = offlineGetRecords<[string, Entry][]>();
+    if (!Array.isArray(saved)) return;
+    this.entries = new Map(saved.filter((row) => Array.isArray(row) && row.length === 2).map(([key, entry]) => [String(key), entry]));
+  }
+
+  /** Persist the current record cache for offline reloads. */
+  saveOffline() {
+    offlineSetRecords([...this.entries.entries()]);
+  }
+
+  private scheduleOfflineSave() {
+    if (this.offlineTimer) return;
+    this.offlineTimer = setTimeout(() => {
+      this.offlineTimer = null;
+      this.saveOffline();
+    }, 400);
+  }
+
   subscribe(key: string, fn: Listener): () => void {
     let set = this.listeners.get(key);
     if (!set) this.listeners.set(key, (set = new Set()));
@@ -166,6 +188,7 @@ class RecordStore {
   private markDirty(k: string) {
     this.dirty.add(k);
     if (this.batchDepth === 0) this.flush();
+    this.scheduleOfflineSave();
   }
 
   private flush() {
@@ -178,4 +201,8 @@ class RecordStore {
 }
 
 export const records = new RecordStore();
+records.restoreOffline();
 (globalThis as any).__records = records;
+
+window.addEventListener('pagehide', () => records.saveOffline());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') records.saveOffline(); });

@@ -12,6 +12,7 @@
 
 //   ⌘⇧\  full width (page)                       ⌘Z / ⌘⇧Z  undo / redo outside text inputs
 import { useUI } from '../../lib/store/ui.ts';
+import { pushSidebarOpen, replaceSidebarClosed } from '../../lib/sidebarHistory.ts';
 import { transactions } from '../../lib/store/transactions.ts';
 import { getLocation, openPage } from '../../lib/router.ts';
 import { newPage, copyPageLink } from '../page/pageActions.ts';
@@ -89,9 +90,8 @@ export function installGlobalShortcuts(): () => void {
       const next = !ui.sidebarOpen;
       ui.setSidebarOpen(next);
       if (window.innerWidth < 600) {
-        const u = new URL(location.href);
-        if (next) u.searchParams.set('sidebar', 'open'); else u.searchParams.delete('sidebar');
-        history.replaceState(null, '', u.pathname + u.search + u.hash);
+        if (next) pushSidebarOpen();
+        else replaceSidebarClosed();
       }
     });
     if (code === 'Backslash' && shift && pageId) {

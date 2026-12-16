@@ -28,6 +28,7 @@ import { TopbarFacepile } from '../presence/Facepile.tsx';
 import { relativeEdited } from '../../lib/format.ts';
 import { t } from './i18n.ts';
 import { InboxBadge } from './Sidebar.tsx';
+import { pushSidebarOpen } from '../../lib/sidebarHistory.ts';
 import { AgentCrumbs, AgentTopbarActions } from '../agents/AgentPage.tsx';
 
 export function Topbar({ pageId, routeName }: { pageId: string | null; routeName: string }) {
@@ -53,10 +54,7 @@ function OpenSidebarButton() {
   const openSidebar = () => {
     if (isMobile()) {
       useUI.getState().set({ sidebarOpen: true, sidebarPeek: false });
-      const u = new URL(location.href);
-      u.searchParams.set('sidebar', 'open');
-      history.replaceState(null, '', u.pathname + u.search + u.hash);
-      window.dispatchEvent(new PopStateEvent('popstate')); // keep router/location subscribers in sync
+      pushSidebarOpen();
       return;
     }
     useUI.getState().setSidebarOpen(true);

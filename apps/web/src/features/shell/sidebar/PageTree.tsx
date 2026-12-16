@@ -16,7 +16,6 @@ import { getBlock, moveBlocksIn, run } from '../../../lib/blocks.ts';
 import { Icon } from '../../../components/Icon.tsx';
 import { PageIcon } from '../PageIcon.tsx';
 import { newPage, pageTitle } from '../../page/pageActions.ts';
-import { useUI } from '../../../lib/store/ui.ts';
 import { t } from '../i18n.ts';
 import { openPageRowMenu, startInlineRename } from './menus.tsx';
 import { useSidebarExpand } from './model.ts';
@@ -276,7 +275,6 @@ function PageTreeItemImpl({ pageId, depth, ctx, section }: { pageId: string; dep
           else if (e.metaKey || e.ctrlKey) window.open(pageUrl(nodeId), '_blank');
           else {
             openPage(nodeId);
-            if (window.innerWidth < 600) useUI.getState().setSidebarOpen(false);
           }
         }}
         onContextMenu={(e) => {

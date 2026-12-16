@@ -13,6 +13,7 @@ import { compactId, expandId, idFromSlug, pageSlug } from '@nc/shared/ids.ts';
 import { toPlainText } from '@nc/shared/richtext.ts';
 import type { BlockRecord, SpaceRecord } from '@nc/shared/records.ts';
 import { records } from './store/records.ts';
+import { mobileDrawerOpen, replaceSidebarClosed } from './sidebarHistory.ts';
 
 export type Route =
   | { name: 'login' }
@@ -118,6 +119,12 @@ window.addEventListener('popstate', emit);
 
 export function navigate(url: string, opts?: { replace?: boolean }) {
   const target = new URL(url, location.origin);
+  // Any in-app navigation closes the mobile drawer: tapping a page/note or a sidebar action opens
+  // the destination with the drawer dismissed (as it was before the drawer was URL-driven).
+  if (mobileDrawerOpen()) {
+    replaceSidebarClosed();
+    target.searchParams.delete('sidebar');
+  }
   const same = target.pathname === location.pathname && target.search === location.search && target.hash === location.hash;
   if (same) return;
   if (opts?.replace) history.replaceState(null, '', target.pathname + target.search + target.hash);

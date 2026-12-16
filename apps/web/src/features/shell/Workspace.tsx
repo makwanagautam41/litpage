@@ -45,8 +45,7 @@ export function Workspace() {
   useApplyUserSettings();
   useSessionHousekeeping();
 
-  // "/" and "/<domain>" open the start page (Settings › Preferences › Start page: Last visited page / Top page in
-  // sidebar / Library / Litpage AI). There is no widget Home page: "Home" is only a sidebar tab.
+  // "/" and "/<domain>" land on Library › Recents by default.
   // /invite/<code> (or an invite remembered across login) → join that workspace
   useEffect(() => {
     if (route.name === 'invite') rememberInvite(route.code);
@@ -63,7 +62,8 @@ export function Workspace() {
         return;
       }
     }
-    openStartPage(spaceId);
+    const domain = spaceDomain(spaceId);
+    navigate(`/${domain}/library/recents`, { replace: true });
   }, [route, spaceId]);
 
   // switching workspaces through a URL of another workspace's page

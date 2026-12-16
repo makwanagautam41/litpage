@@ -4,6 +4,7 @@ import type { SpaceRecord, SpaceViewRecord, UserRootRecord } from '@nc/shared/re
 import { api } from '../api.ts';
 import { records } from './records.ts';
 import { connectRealtime, disconnectRealtime } from './sync.ts';
+import { clearOffline } from '../offline.ts';
 
 interface SessionState {
   status: 'loading' | 'anonymous' | 'ready' | 'onboarding';
@@ -72,6 +73,7 @@ export const useSession = create<SessionState>((set, get) => ({
   async logout() {
     await api('signOut');
     disconnectRealtime();
+    clearOffline();
     set({ status: 'anonymous', userId: null, spaceId: null, demoMode: { enabled: false } });
     location.href = '/login';
   },
