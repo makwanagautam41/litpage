@@ -308,3 +308,22 @@ body:has(.nc-side-peek) .nc-ai-corner { inset-inline-end: 16px !important; botto
 .nc-verified-table .owners .more { font-size: 12px; color: var(--lp-text-secondary); }
 .nc-verified-table .expired { color: var(--lp-red-text-accent, #eb5757); }
 .nc-verified-none { padding: 24px 0; text-align: center; font-size: 14px; color: var(--lp-text-secondary); }
+
+/* Phones: use a 16px page gutter instead of the desktop 96px margin columns.
+   The page title, controls, and body content share the same left edge; desktop is unchanged. */
+@media (max-width: 640px) {
+  .layout,
+  .layout.layout-wide {
+    --content-width: minmax(0, 1fr);
+    --margin-width: 16px;
+  }
+  .nc-page-scroller { overflow-x: hidden; }
+  .nc-page-title { font-size: 32px; }
+  .small-text .nc-page-title { font-size: 28px; }
+  .nc-title-leaf { padding-inline: 0; }
+  .nc-page-icon-wrap { padding-top: 56px; }
+  .nc-page-icon { margin-inline-start: 0; }
+  .lit-page-content .nc-pad { padding-inline: 0; }
+  .lit-page-content .nc-leaf { padding-inline: 0; }
+  .lit-page-content .nc-list-body > .nc-leaf { padding-inline-start: 6px; }
+}
