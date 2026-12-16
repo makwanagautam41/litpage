@@ -12,6 +12,14 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Litpage" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Litpage</title>
+    <script>
+      // Apply theme before first paint (the appearance choice is stored per device).
+      (function () {
+        try {
+          var pref = localStorage.getItem('nc:theme') || 'system';
+          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.add(dark ? 'lit-dark-theme' : 'lit-light-theme');
         } catch (e) { document.documentElement.classList.add('lit-light-theme'); }
       })();
     </script>
