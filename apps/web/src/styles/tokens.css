@@ -592,6 +592,19 @@
 
   /* legacy gray/zinc roles now follow the same near-black scale (no blue, no pure black) */
   --lp-gray-bg-accent: #1f1f1f;
+
+  /* mobile: remove excess page inset so content fills the viewport without */
+  @media (max-width: 599px) {
+    body { margin: 0; padding-top: env(safe-area-inset-top, 0); }
+    .lit-frame { padding: 0; margin: 0; }
+    .nc-frame-content { padding: 0; margin: 0; }
+    .lit-topbar { display: none; }
+    .lit-topbar-breadcrumb-region { display: none; }
+    .nc-msearch { padding: 8px; }
+    .nc-mset { padding: 8px; }
+    .nc-set-scroller { padding: 12px; }
+    .nc-mset-detail-scroll .nc-set-scroller { padding: 12px; }
+  }
   --lp-gray-bg-accent-secondary: #2e2e2e;
   --lp-gray-bg-primary: rgb(10 10 10 / 0.45);
   --lp-gray-bg-secondary: rgb(17 17 17 / 0.65);
