@@ -229,6 +229,7 @@ function SidebarHeader({ mobile, onCloseMobile }: { mobile?: boolean; onCloseMob
             onClick={onClose}
           >
             <Icon name={mobile ? 'x' : 'sidebarLeft'} size={20} style={{ color: 'var(--lp-icon-secondary)' }} />
+            {mobile && <span className="nc-sb-mobile-close-label">{t('lp.shell.close', 'Close')}</span>}
           </div>
         </div>
         <div className="nc-sb-header-actions">
@@ -299,6 +300,10 @@ function MobileBottomBar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const sidebarOpen = useUI((s) => s.sidebarOpen);
   const pillRef = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+  const [pressed, setPressed] = useState<BottomTab | null>(null);
+  const pressRaf = useRef<number | null>(null);
+  const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeRef = useRef<BottomTab | null>(null);
 
   const libTab = route.name === 'library' ? (route.tab ?? 'recents') : null;
   const active: BottomTab | null =
@@ -307,10 +312,12 @@ function MobileBottomBar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
       : route.name === 'library' && (libTab === 'recents' || !libTab) ? 'recents'
       : route.name === 'library' && libTab === 'favorites' ? 'favorites'
       : null;
+  activeRef.current = active;
 
   const reposition = () => {
     const pill = pillRef.current;
-    const btn = active && pill?.querySelector<HTMLElement>(`[data-tab="${active}"]`);
+    const current = activeRef.current;
+    const btn = current && pill?.querySelector<HTMLElement>(`[data-tab="${current}"]`);
     if (!pill || !btn) {
       setIndicator(null);
       return;
@@ -324,6 +331,36 @@ function MobileBottomBar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
     return () => window.removeEventListener('resize', reposition);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
+  useEffect(() => () => {
+    if (pressRaf.current != null) cancelAnimationFrame(pressRaf.current);
+    if (pressTimer.current) clearTimeout(pressTimer.current);
+  }, []);
+
+  // A tap briefly widens the icon button; the highlight follows it frame-by-frame, then settles back.
+  const pulse = (tab: BottomTab) => {
+    setPressed(tab);
+    if (pressTimer.current) clearTimeout(pressTimer.current);
+    if (pressRaf.current != null) cancelAnimationFrame(pressRaf.current);
+    const start = performance.now();
+    const tick = () => {
+      const pill = pillRef.current;
+      const btn = pill?.querySelector<HTMLElement>(`[data-tab="${tab}"]`);
+      if (pill && btn) setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+      if (performance.now() - start < 440) pressRaf.current = requestAnimationFrame(tick);
+      else {
+        pressRaf.current = null;
+        setPressed(null);
+        reposition();
+      }
+    };
+    pressRaf.current = requestAnimationFrame(tick);
+    pressTimer.current = setTimeout(() => {
+      if (pressRaf.current != null) cancelAnimationFrame(pressRaf.current);
+      pressRaf.current = null;
+      setPressed(null);
+      reposition();
+    }, 480);
+  };
 
   const go = (path: string) => {
     if (window.innerWidth < MOBILE_BREAKPOINT) useUI.getState().set({ sidebarOpen: false, sidebarPeek: false });
@@ -338,19 +375,19 @@ function MobileBottomBar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
           style={indicator ? { left: indicator.left, width: indicator.width, opacity: 1 } : { opacity: 0 }}
           aria-hidden="true"
         />
-        <button type="button" data-tab="recents" className="nc-bottom-bar-item" onClick={() => go(`/${domain}/library/recents`)} aria-label={t('lp.shell.recents', 'Recents')} aria-current={active === 'recents' ? 'page' : undefined} title={t('lp.shell.recents', 'Recents')}>
+        <button type="button" data-tab="recents" className={`nc-bottom-bar-item ${pressed === 'recents' ? 'press' : ''}`} onClick={() => { pulse('recents'); go(`/${domain}/library/recents`); }} aria-label={t('lp.shell.recents', 'Recents')} aria-current={active === 'recents' ? 'page' : undefined} title={t('lp.shell.recents', 'Recents')}>
           <Icon name="clock" size={20} />
         </button>
-        <button type="button" data-tab="search" className="nc-bottom-bar-item" onClick={() => go(`/${domain}/search`)} aria-label={t('lp.shell.search', 'Search')} aria-current={active === 'search' ? 'page' : undefined} title={t('lp.shell.search', 'Search')}>
+        <button type="button" data-tab="search" className={`nc-bottom-bar-item ${pressed === 'search' ? 'press' : ''}`} onClick={() => { pulse('search'); go(`/${domain}/search`); }} aria-label={t('lp.shell.search', 'Search')} aria-current={active === 'search' ? 'page' : undefined} title={t('lp.shell.search', 'Search')}>
           <Icon name="magnifyingGlassSmall" size={20} />
         </button>
-        <button type="button" data-tab="create" className="nc-bottom-bar-item nc-bottom-bar-create" onClick={() => newPage({ kind: 'private' })} aria-label={t('lp.shell.new_page', 'New page')} title={t('lp.shell.new_page', 'New page')}>
+        <button type="button" data-tab="create" className={`nc-bottom-bar-item nc-bottom-bar-create ${pressed === 'create' ? 'press' : ''}`} onClick={() => { pulse('create'); void newPage({ kind: 'private' }); }} aria-label={t('lp.shell.new_page', 'New page')} title={t('lp.shell.new_page', 'New page')}>
           <Icon name="plus" size={21} />
         </button>
-        <button type="button" data-tab="favorites" className="nc-bottom-bar-item" onClick={() => go(`/${domain}/library/favorites`)} aria-label={t('lp.shell.favorites', 'Favorites')} aria-current={active === 'favorites' ? 'page' : undefined} title={t('lp.shell.favorites', 'Favorites')}>
+        <button type="button" data-tab="favorites" className={`nc-bottom-bar-item ${pressed === 'favorites' ? 'press' : ''}`} onClick={() => { pulse('favorites'); go(`/${domain}/library/favorites`); }} aria-label={t('lp.shell.favorites', 'Favorites')} aria-current={active === 'favorites' ? 'page' : undefined} title={t('lp.shell.favorites', 'Favorites')}>
           <Icon name="star" size={20} />
         </button>
-        <button type="button" data-tab="menu" className="nc-bottom-bar-item" onClick={onOpenSidebar} aria-label={t('lp.shell.sidebar', 'Sidebar')} aria-current={active === 'menu' ? 'page' : undefined} title={t('lp.shell.menu', 'Menu')}>
+        <button type="button" data-tab="menu" className={`nc-bottom-bar-item ${pressed === 'menu' ? 'press' : ''}`} onClick={() => { pulse('menu'); onOpenSidebar(); }} aria-label={t('lp.shell.sidebar', 'Sidebar')} aria-current={active === 'menu' ? 'page' : undefined} title={t('lp.shell.menu', 'Menu')}>
           <Icon name="menu" size={20} />
         </button>
       </div>

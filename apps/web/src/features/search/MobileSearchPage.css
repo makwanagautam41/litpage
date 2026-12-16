@@ -11,6 +11,79 @@
   container-type: inline-size;
 }
 
+.nc-msearch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-bottom: 2px;
+}
+.nc-msearch-close {
+  appearance: none;
+  border: 1px solid var(--lp-border-primary);
+  background: var(--lp-bg-secondary);
+  color: var(--lp-text-secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nc-msearch-close:hover { color: var(--lp-text-primary); background: var(--lp-bg-interactive-transparent); }
+.nc-msearch-title { font-size: 15px; font-weight: 600; color: var(--lp-text-primary); }
+
+.nc-msearch-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nc-msearch-controls::-webkit-scrollbar { display: none; }
+.nc-msearch-chip {
+  appearance: none;
+  border: 1px solid var(--lp-border-primary);
+  background: var(--lp-bg-secondary);
+  color: var(--lp-text-secondary);
+  border-radius: 9999px;
+  height: 32px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 60%;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.nc-msearch-chip:hover { color: var(--lp-text-primary); background: var(--lp-bg-interactive-transparent); }
+.nc-msearch-chip.scoped { color: var(--lp-text-primary); border-color: var(--lp-border-accent); }
+.nc-msearch-chip .nc-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-msearch-scope-row {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--lp-text-primary);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.nc-msearch-scope-row:hover, .nc-msearch-scope-row.active { background: var(--lp-bg-interactive-transparent); }
+.nc-msearch-scope-row span { flex: 1 1 auto; min-width: 0; }
+.nc-msearch-scope-row svg:last-child { color: var(--lp-icon-secondary); flex-shrink: 0; }
+
 .nc-msearch-input-wrap {
   display: flex;
   align-items: center;
