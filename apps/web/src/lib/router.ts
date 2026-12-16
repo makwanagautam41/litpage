@@ -46,8 +46,20 @@ export interface Location {
 
 const SPECIAL = new Set(['chat', 'meetings', 'library', 'marketplace', 'people', 'tasks', 'developers']);
 
+function sidebarFromSearch(q: URLSearchParams): boolean | null {
+  const raw = q.get('sidebar');
+  if (raw === null) return null;
+  const v = raw.toLowerCase();
+  return v === '1' || v === 'true' || v === 'open';
+}
+
+export interface Location {
+  route: Route;
+  peek: { pageId: string; mode: 'side_peek' | 'center_peek' } | null;
+  hash: string;
   /** `?sidebar=1` is open, `?sidebar=0` is closed, absent is null (use the saved default). */
   sidebar: boolean | null;
+}
 export function parseLocation(pathname: string, search: string, hash: string): Location {
   const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
   const q = new URLSearchParams(search);
@@ -83,7 +95,7 @@ export function parseLocation(pathname: string, search: string, hash: string): L
     const uid = !id && parts.length === 2 && /^[A-Za-z][A-Za-z0-9-]{0,9}-\d{1,9}$/.test(parts[1]) ? parts[1] : null;
     route = id ? { name: 'page', domain: parts[0], pageId: id } : uid ? { name: 'uniqueId', domain: parts[0], uid } : { name: 'notfound' };
   }
-  return { route, peek, hash: hash.replace(/^#/, '') };
+  return { route, peek, hash: hash.replace(/^#/, ''), sidebar: sidebarFromSearch(q) };
 }
 
 let current = parseLocation(location.pathname, location.search, location.hash);
