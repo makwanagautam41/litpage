@@ -429,3 +429,12 @@
 
 /* database search hits (toolbar search) */
 .nc-search-hit { background: rgba(120, 53, 15, 0.4); border-radius: 4px; box-shadow: 0 0 0 1px rgba(120, 53, 15, 0.4); }
+
+/* Phones: full-page databases use the same 16px gutter as normal pages. */
+@media (max-width: 640px) {
+  .nc-db.full, .nc-db-page-header { --nc-db-pad: 16px; }
+  .nc-db-page-title-wrap { font-size: 28px; }
+  .nc-db-page-title, .nc-db-page-description { padding-inline: 0; }
+  .nc-db-page-icon { margin-inline-start: 0; }
+  .nc-db.inline .nc-db-title-row { padding-inline-start: 0; }
+}
