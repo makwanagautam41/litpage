@@ -2,16 +2,16 @@
 <html lang="en" class="lit-html">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Litpage</title>
-    <script>
-      // Apply theme before first paint (the appearance choice is stored per device).
-      (function () {
-        try {
-          var pref = localStorage.getItem('nc:theme') || 'system';
-          var dark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.classList.add(dark ? 'lit-dark-theme' : 'lit-light-theme');
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f5f5f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191918" media="(prefers-color-scheme: dark)" />
+    <meta name="application-name" content="Litpage" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Litpage" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         } catch (e) { document.documentElement.classList.add('lit-light-theme'); }
       })();
     </script>
