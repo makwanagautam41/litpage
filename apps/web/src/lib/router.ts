@@ -46,6 +46,8 @@ export interface Location {
 
 const SPECIAL = new Set(['chat', 'meetings', 'library', 'marketplace', 'people', 'tasks', 'developers']);
 
+  /** `?sidebar=1` is open, `?sidebar=0` is closed, absent is null (use the saved default). */
+  sidebar: boolean | null;
 export function parseLocation(pathname: string, search: string, hash: string): Location {
   const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent);
   const q = new URLSearchParams(search);
