@@ -85,7 +85,15 @@ export function installGlobalShortcuts(): () => void {
       return hit(() => copyPageLink(pageId));
     }
     // sidebar / full width
-    if (code === 'Backslash' && !shift && !alt) return hit(() => ui.setSidebarOpen(!ui.sidebarOpen));
+    if (code === 'Backslash' && !shift && !alt) return hit(() => {
+      const next = !ui.sidebarOpen;
+      ui.setSidebarOpen(next);
+      if (window.innerWidth < 600) {
+        const u = new URL(location.href);
+        if (next) u.searchParams.set('sidebar', 'open'); else u.searchParams.delete('sidebar');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+    });
     if (code === 'Backslash' && shift && pageId) {
       return hit(() => {
         const p = getBlock(pageId);

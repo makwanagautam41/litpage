@@ -49,6 +49,18 @@ export function Topbar({ pageId, routeName }: { pageId: string | null; routeName
 /** Closed sidebar: "☰" button (24×24 @12,10 + inbox count) — hover shows the floating sidebar, click locks it open. */
 function OpenSidebarButton() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMobile = () => window.innerWidth < 600;
+  const openSidebar = () => {
+    if (isMobile()) {
+      useUI.getState().set({ sidebarOpen: true, sidebarPeek: false });
+      const u = new URL(location.href);
+      u.searchParams.set('sidebar', 'open');
+      history.replaceState(null, '', u.pathname + u.search + u.hash);
+      window.dispatchEvent(new PopStateEvent('popstate')); // keep router/location subscribers in sync
+      return;
+    }
+    useUI.getState().setSidebarOpen(true);
+  };
   return (
     <div
       role="button"
@@ -59,15 +71,17 @@ function OpenSidebarButton() {
       data-tooltip-sub="⌘\"
       data-tooltip-side="right-start"
       onMouseEnter={() => {
+        if (isMobile()) return;
         if (timer.current) clearTimeout(timer.current);
         useUI.getState().set({ sidebarPeek: true });
       }}
       onMouseLeave={() => {
+        if (isMobile()) return;
         timer.current = setTimeout(() => {
           if (!document.querySelector('.lit-sidebar:hover') && !document.querySelector('.lit-overlay-container .nc-overlay')) useUI.getState().set({ sidebarPeek: false });
         }, 300);
       }}
-      onClick={() => useUI.getState().setSidebarOpen(true)}
+      onClick={openSidebar}
     >
       <Icon name="menu" size={20} style={{ color: 'var(--lp-icon-secondary)' }} />
       <InboxBadge variant="gray" />

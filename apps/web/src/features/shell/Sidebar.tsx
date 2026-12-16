@@ -47,6 +47,18 @@ function useIsMobile() {
   return m;
 }
 
+function setMobileSidebarUrl(open: boolean) {
+  const u = new URL(location.href);
+  if (open) u.searchParams.set('sidebar', 'open');
+  else u.searchParams.delete('sidebar');
+  const next = u.pathname + u.search + u.hash;
+  const cur = location.pathname + location.search + location.hash;
+  if (next !== cur) {
+    history.replaceState(null, '', next);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  }
+}
+
 export function Sidebar() {
   const open = useUI((s) => s.sidebarOpen);
   const width = useUI((s) => s.sidebarWidth);
@@ -54,16 +66,35 @@ export function Sidebar() {
   const [resizing, setResizing] = useState(false);
   const mobile = useIsMobile();
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { sidebar: sidebarParam } = useLocation();
   useSidebarDataLoader();
 
-  // phones: the docked sidebar becomes an overlay drawer that starts closed
+  // URL-driven mobile drawer state (?sidebar=open). Desktop keeps local UI state.
   useEffect(() => {
-    if (mobile && useUI.getState().sidebarOpen) useUI.getState().set({ sidebarOpen: false });
-  }, [mobile]);
+    if (!mobile) return;
+    const want = sidebarParam === true;
+    if (useUI.getState().sidebarOpen !== want) useUI.getState().set({ sidebarOpen: want, sidebarPeek: false });
+  }, [mobile, sidebarParam]);
+
+  // On desktop, ensure mobile-only URL state doesn't force weirdness; keep as-is.
+  useEffect(() => {
+    if (mobile) return;
+    // If we resized up while mobile drawer was open via URL, keep sidebar open as docked.
+    if (sidebarParam === true && !useUI.getState().sidebarOpen) useUI.getState().set({ sidebarOpen: true, sidebarPeek: false });
+  }, [mobile, sidebarParam]);
 
   const docked = open && !mobile;
   const floating = !docked && (peek || (mobile && open));
-  const w = Math.min(width, mobile ? window.innerWidth - 48 : SIDEBAR_MAX);
+  const w = mobile ? window.innerWidth : Math.min(width, SIDEBAR_MAX);
+
+  const closeMobile = () => {
+    useUI.getState().set({ sidebarOpen: false, sidebarPeek: false });
+    setMobileSidebarUrl(false);
+  };
+  const openMobile = () => {
+    useUI.getState().set({ sidebarOpen: true, sidebarPeek: false });
+    setMobileSidebarUrl(true);
+  };
 
   const startResize = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -86,9 +117,9 @@ export function Sidebar() {
 
   return (
     <>
-      {mobile && open && <div className="nc-sb-mobile-backdrop" onClick={() => useUI.getState().setSidebarOpen(false)} />}
+      {mobile && <div className={`nc-sb-mobile-backdrop ${open ? 'open' : ''}`} onClick={closeMobile} aria-hidden={!open} />}
       <nav
-        className={`lit-sidebar-container ${docked ? 'open' : 'closed'} ${floating ? 'peek' : ''} ${resizing ? 'resizing' : ''} ${mobile ? 'mobile' : ''}`}
+        className={`lit-sidebar-container ${docked ? 'open' : 'closed'} ${floating ? 'peek' : ''} ${resizing ? 'resizing' : ''} ${mobile ? 'mobile' : ''} ${mobile && open ? 'mobile-open' : ''}`}
         aria-label={t('lp.shell.sidebar', 'Sidebar')}
         style={{ width: docked ? w : 0 }}
       >
@@ -96,15 +127,21 @@ export function Sidebar() {
           <div className="nc-sb-anchor">
             <div
               className="lit-sidebar"
-              style={{
+              style={mobile ? {
+                width: '100vw',
+                maxWidth: '100vw',
+                height: '100dvh',
+                opacity: 1,
+                transform: open ? 'translateX(0)' : 'translateX(-100%)',
+              } : {
                 width: w,
                 opacity: docked || floating ? 1 : 0,
-                transform: docked || (mobile && open) ? 'translateX(0) translateY(0)' : floating ? 'translateX(0) translateY(59px)' : `translateX(-${w - 20}px) translateY(59px)`,
-                height: docked || (mobile && open) ? '100%' : 'calc(100% - 91px)',
+                transform: docked ? 'translateX(0) translateY(0)' : floating ? 'translateX(0) translateY(59px)' : `translateX(-${w - 20}px) translateY(59px)`,
+                height: docked ? '100%' : 'calc(100% - 91px)',
               }}
               onMouseEnter={() => { if (leaveTimer.current) clearTimeout(leaveTimer.current); }}
               onMouseLeave={() => {
-                if (!peek) return;
+                if (!peek || mobile) return;
                 leaveTimer.current = setTimeout(() => {
                   if (!document.querySelector('.lit-overlay-container .nc-overlay')) useUI.getState().set({ sidebarPeek: false });
                 }, 250);
@@ -113,7 +150,7 @@ export function Sidebar() {
               <div className="nc-sb-floating-bg" />
               <div className="nc-sb-frame">
                 <div className="nc-sb-column">
-                  <SidebarHeader />
+                  <SidebarHeader mobile={mobile} onCloseMobile={closeMobile} />
                   <SidebarBody />
                   <SidebarFooter />
                 </div>
@@ -174,23 +211,28 @@ function Resizer({ onPointerDown, width }: { onPointerDown: (e: React.PointerEve
 }
 
 // ---------------- header ----------------
-function SidebarHeader() {
+function SidebarHeader({ mobile, onCloseMobile }: { mobile?: boolean; onCloseMobile?: () => void }) {
   const open = useUI((s) => s.sidebarOpen);
   const inboxOpen = useUI((s) => s.inboxOpen);
   const newRef = useRef<HTMLDivElement>(null);
+  const closeLabel = t('lp.shell.close_sidebar', 'Close sidebar');
+  const onClose = () => {
+    if (mobile) onCloseMobile?.();
+    else useUI.getState().setSidebarOpen(!open);
+  };
   return (
     <div className="nc-sb-top">
       <div className="nc-sb-header">
         <div className="nc-sb-header-left">
           <div
             role="button"
-            aria-label={open ? t('lp.shell.close_sidebar', 'Close sidebar') : t('lp.shell.keep_the_sidebar_open', 'Keep the sidebar open')}
-            className="nc-btn icon-only nc-sb-close"
-            data-tooltip={open ? t('lp.shell.close_sidebar', 'Close sidebar') : t('lp.shell.keep_the_sidebar_open', 'Keep the sidebar open')}
-            data-tooltip-sub="⌘\"
-            onClick={() => useUI.getState().setSidebarOpen(!open)}
+            aria-label={open ? closeLabel : t('lp.shell.keep_the_sidebar_open', 'Keep the sidebar open')}
+            className={`nc-btn icon-only nc-sb-close ${mobile ? 'nc-sb-mobile-close' : ''}`}
+            data-tooltip={open ? closeLabel : t('lp.shell.keep_the_sidebar_open', 'Keep the sidebar open')}
+            data-tooltip-sub={mobile ? undefined : '⌘\\'}
+            onClick={onClose}
           >
-            <Icon name="sidebarLeft" size={20} style={{ color: 'var(--lp-icon-secondary)' }} />
+            <Icon name={mobile ? 'x' : 'sidebarLeft'} size={20} style={{ color: 'var(--lp-icon-secondary)' }} />
           </div>
         </div>
         <div className="nc-sb-header-actions">
@@ -200,7 +242,7 @@ function SidebarHeader() {
               aria-label={t('lp.shell.inbox', 'Inbox')}
               className={`nc-btn icon-only nc-sb-header-btn ${inboxOpen ? 'pressed' : ''}`}
               data-tooltip={t('lp.shell.inbox', 'Inbox')}
-              data-tooltip-sub="⌘⌥U"
+              data-tooltip-sub={mobile ? undefined : '⌘⌥U'}
               onClick={() => useUI.getState().set({ inboxOpen: !useUI.getState().inboxOpen })}
             >
               <Icon name="inbox" size={20} style={{ color: 'var(--lp-icon-secondary)' }} />
@@ -228,7 +270,10 @@ function SidebarHeader() {
           className="nc-sb-search"
           onClick={() => {
             useUI.getState().set({ searchOpen: true, searchMode: 'search' });
-            if (window.innerWidth < MOBILE_BREAKPOINT) useUI.getState().setSidebarOpen(false);
+            if (window.innerWidth < MOBILE_BREAKPOINT) {
+              useUI.getState().setSidebarOpen(false);
+              onCloseMobile?.();
+            }
           }}
         >
           <span className="nc-ellipsis">{t('lp.shell.search_or_ask_here', 'Search or ask here')}</span>
