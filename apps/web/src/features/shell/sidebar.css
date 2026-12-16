@@ -362,61 +362,75 @@
 .nc-newpage-dest .nc-moveto-row .label { flex: 1; min-width: 0; }
 .nc-newpage-dest .nc-moveto-row.current { font-weight: 500; }
 
-/* ---------------- mobile bottom bar ---------------- */
-.nc-bottom-bar {
+/* ---------------- mobile bottom bar (pill, icons only) ---------------- */
+.nc-bottom-bar-wrap {
   display: none;
   position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   inset-inline: 0;
-  bottom: 0;
   z-index: 105;
-  height: calc(56px + env(safe-area-inset-bottom, 0px));
-  padding: 0 8px env(safe-area-inset-bottom, 0px);
-  box-sizing: border-box;
+  justify-content: center;
+  pointer-events: none;
+}
+.nc-bottom-bar {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
   align-items: center;
-  justify-content: space-around;
-  background: var(--lp-bg-elevated, var(--lp-bg-primary));
-  border-top: 1px solid var(--lp-border-secondary);
-  box-shadow: 0 -1px 0 var(--lp-border-secondary-transparent);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--lp-border-primary-transparent, var(--lp-border-primary));
+  background: var(--lp-popover-translucent-bg, var(--lp-bg-secondary));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.28), 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 -1px 0 rgb(0 0 0 / 0.18) inset;
+  animation: nc-bottom-bar-in 0.5s cubic-bezier(0.2, 0, 0, 1) 0.1s both;
+}
+@keyframes nc-bottom-bar-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.nc-bottom-bar-indicator {
+  position: absolute;
+  top: 6px;
+  height: 44px;
+  border-radius: 9999px;
+  background: var(--lp-bg-interactive-transparent, rgb(255 255 255 / 0.08));
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.18), 0 1px 0 rgb(255 255 255 / 0.08) inset;
+  opacity: 0;
+  pointer-events: none;
+  transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1), width 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
 }
 .nc-bottom-bar-item {
   appearance: none;
   border: 0;
-  background: none;
-  color: var(--lp-text-secondary);
+  background: transparent;
+  color: var(--lp-text-tertiary, var(--lp-icon-tertiary));
   cursor: pointer;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border-radius: 8px;
-  font: inherit;
-  padding: 0;
-}
-.nc-bottom-bar-item.active { color: var(--lp-blue-text-accent); }
-.nc-bottom-bar-item:active { background: var(--lp-bg-interactive-transparent); }
-.nc-bottom-bar-label { font-size: 10px; line-height: 12px; white-space: nowrap; }
-.nc-bottom-bar-create { flex: 0 0 auto; width: 56px; }
-.nc-bottom-bar-plus {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--lp-blue-bg-accent);
-  color: var(--lp-blue-text-inverse-primary, #fff);
-  box-shadow: var(--lp-shadow-outset-medium);
+  border-radius: 9999px;
+  font: inherit;
+  padding: 0;
+  outline: none;
+  transition: color 0.25s ease;
 }
+.nc-bottom-bar-item[aria-current='page'] { color: var(--lp-text-primary, var(--lp-icon-primary)); }
+.nc-bottom-bar-item:active { color: var(--lp-text-primary, var(--lp-icon-primary)); }
+.nc-bottom-bar-create { color: var(--lp-text-secondary, var(--lp-icon-secondary)); }
 @media (max-width: 599px) {
-  .nc-bottom-bar { display: flex; }
+  .nc-bottom-bar-wrap { display: flex; }
   /* keep content above the fixed bar */
-  .lit-app-inner { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .lit-app-inner { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   /* sidebar drawer covers the bottom bar */
-  .lit-sidebar-container.mobile.mobile-open ~ .nc-bottom-bar { display: none; }
+  .lit-sidebar-container.mobile.mobile-open ~ .nc-bottom-bar-wrap { display: none; }
   /* sidebar row actions visible by default on touch/mobile (not only on hover) */
   .nc-sb-item-actions-inner,
   .nc-sb-shortcut-actions,

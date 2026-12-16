@@ -14,6 +14,7 @@ import { PeekPanel } from '../page/PeekPanel.tsx';
 import { ChatPage } from '../home/ChatPage.tsx';
 import { MeetingsPage } from '../home/MeetingsPage.tsx';
 import { LibraryPage } from '../home/LibraryPage.tsx';
+import { MobileSearchPage } from '../search/MobileSearchPage.tsx';
 import { MarketplacePage } from '../templates/MarketplacePage.tsx';
 import { PeoplePage } from '../home/PeoplePage.tsx';
 import { MyTasksPage } from '../home/MyTasksPage.tsx';
@@ -108,6 +109,8 @@ export function Workspace() {
         return <MeetingsPage />;
       case 'library':
         return <LibraryPage />;
+      case 'search':
+        return <MobileSearchPage />;
       case 'marketplace':
         return <MarketplacePage tab={route.tab} />;
       case 'people':

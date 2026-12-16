@@ -58,7 +58,6 @@ function ResourcePicker({ close, onPick, kind }: { close: () => void; onPick: (r
     <PopoverSurface width={340} maxHeight={360} className="nc-agent-picker">
       <div className="nc-agent-picker-search">
         <input
-          autoFocus
           value={q}
           aria-label={kind === 'database' ? t('lp.agents.select_database', 'Select database') : t('lp.agents.find_a_page_or_database', 'Find a page or database')}
           placeholder={kind === 'database' ? t('lp.agents.search_databases', 'Search databases...') : t('lp.agents.find_a_page_or_database_0cbc', 'Find a page or database...')}
@@ -106,7 +105,7 @@ function Checklist({ items, initial, allLabel, search, onChange }: { items: Chec
     <PopoverSurface width={280} maxHeight={340} className="nc-agent-picker">
       {search && (
         <div className="nc-agent-picker-search">
-          <input autoFocus value={q} aria-label={search} placeholder={search} onChange={(e) => setQ(e.target.value)} />
+          <input value={q} aria-label={search} placeholder={search} onChange={(e) => setQ(e.target.value)} />
         </div>
       )}
       <div className="nc-agent-picker-list" role="listbox" aria-multiselectable="true">

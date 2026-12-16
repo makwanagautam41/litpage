@@ -319,7 +319,7 @@ function SiteSearch({ pageId, rootId, rootSlug }: { pageId: string; rootId: stri
     <div className="nc-public-search" ref={box}>
       <div className="nc-input">
         <Icon name="search" size={14} style={{ color: 'var(--lp-icon-secondary)' }} />
-        <input autoFocus placeholder={t('lp.page.search_this_site', 'Search this site')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }} />
+        <input placeholder={t('lp.page.search_this_site', 'Search this site')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }} />
       </div>
       {q.trim() && (
         <div className="nc-public-search-results" role="listbox">

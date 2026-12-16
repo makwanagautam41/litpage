@@ -173,7 +173,7 @@ function DestinationPicker({ shortcutId, close }: { shortcutId: string; close: (
       <div className="nc-moveto-search">
         <div className="nc-input">
           <Icon name="search" size={16} style={{ color: 'var(--lp-icon-secondary)', flexShrink: 0 }} />
-          <input autoFocus placeholder={t('lp.shell.create_page_in', 'Create page in…')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') close(); }} />
+          <input placeholder={t('lp.shell.create_page_in', 'Create page in…')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') close(); }} />
         </div>
       </div>
       <div className="lit-scroller vertical nc-moveto-list" role="menu">

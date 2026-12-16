@@ -2,7 +2,7 @@ import { HELP_URL } from '@nc/shared/brand.ts';
 // Sidebar (nav.lit-sidebar-container), tabbed layout: header (close / inbox / New…), "Search or ask",
 // Home·Chat·Meetings tabs, per-tab shortcuts + sections, "Customize sidebar", footer (workspace switcher, help, apps).
 // Behaviour: close/peek/reopen, resize 270–600 with arrow keys, section collapse, customize mode.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SpaceRecord } from '@nc/shared/records.ts';
 import { useCurrentSpace, useCurrentUser } from '../../lib/hooks.ts';
 import { useSession } from '../../lib/store/session.ts';
@@ -289,43 +289,72 @@ export function InboxBadge({ variant = 'red' }: { variant?: 'red' | 'gray' }) {
 }
 
 // ---------------- mobile bottom bar ----------------
+// Pill-shaped, icon-only bar with a sliding neutral highlight. Shown on phones only (see CSS).
+type BottomTab = 'recents' | 'search' | 'create' | 'favorites' | 'menu';
+
 function MobileBottomBar({ onOpenSidebar }: { onOpenSidebar: () => void }) {
   const { route } = useLocation();
   const spaceId = useSession((s) => s.spaceId);
   const domain = spaceDomain(spaceId);
+  const sidebarOpen = useUI((s) => s.sidebarOpen);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
   const libTab = route.name === 'library' ? (route.tab ?? 'recents') : null;
+  const active: BottomTab | null =
+    sidebarOpen ? 'menu'
+      : route.name === 'search' ? 'search'
+      : route.name === 'library' && (libTab === 'recents' || !libTab) ? 'recents'
+      : route.name === 'library' && libTab === 'favorites' ? 'favorites'
+      : null;
+
+  const reposition = () => {
+    const pill = pillRef.current;
+    const btn = active && pill?.querySelector<HTMLElement>(`[data-tab="${active}"]`);
+    if (!pill || !btn) {
+      setIndicator(null);
+      return;
+    }
+    setIndicator({ left: btn.offsetLeft, width: btn.offsetWidth });
+  };
+
+  useLayoutEffect(reposition, [active, route]);
+  useEffect(() => {
+    window.addEventListener('resize', reposition);
+    return () => window.removeEventListener('resize', reposition);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
 
   const go = (path: string) => {
     if (window.innerWidth < MOBILE_BREAKPOINT) useUI.getState().set({ sidebarOpen: false, sidebarPeek: false });
     navigate(path);
   };
 
-  const isRecents = route.name === 'library' && (libTab === 'recents' || !libTab);
-  const isFavorites = route.name === 'library' && libTab === 'favorites';
-  const isSearch = useUI((s) => s.searchOpen);
-
   return (
-    <nav className="nc-bottom-bar" aria-label={t('lp.shell.main_navigation', 'Main navigation')}>
-      <button type="button" className={`nc-bottom-bar-item ${isRecents ? 'active' : ''}`} onClick={() => go(`/${domain}/library/recents`)} aria-label={t('lp.shell.recents', 'Recents')} aria-current={isRecents ? 'page' : undefined}>
-        <Icon name="clock" size={22} />
-        <span className="nc-bottom-bar-label">{t('lp.shell.recents', 'Recents')}</span>
-      </button>
-      <button type="button" className={`nc-bottom-bar-item ${isSearch ? 'active' : ''}`} onClick={() => useUI.getState().set({ searchOpen: true, searchMode: 'search' })} aria-label={t('lp.shell.search', 'Search')}>
-        <Icon name="magnifyingGlassSmall" size={22} />
-        <span className="nc-bottom-bar-label">{t('lp.shell.search', 'Search')}</span>
-      </button>
-      <button type="button" className="nc-bottom-bar-item nc-bottom-bar-create" onClick={() => newPage({ kind: 'private' })} aria-label={t('lp.shell.new_page', 'New page')} data-tooltip={t('lp.shell.new_page', 'New page')}>
-        <span className="nc-bottom-bar-plus"><Icon name="plus" size={22} /></span>
-      </button>
-      <button type="button" className={`nc-bottom-bar-item ${isFavorites ? 'active' : ''}`} onClick={() => go(`/${domain}/library/favorites`)} aria-label={t('lp.shell.favorites', 'Favorites')} aria-current={isFavorites ? 'page' : undefined}>
-        <Icon name="star" size={22} />
-        <span className="nc-bottom-bar-label">{t('lp.shell.favorites', 'Favorites')}</span>
-      </button>
-      <button type="button" className="nc-bottom-bar-item" onClick={onOpenSidebar} aria-label={t('lp.shell.sidebar', 'Sidebar')}>
-        <Icon name="menu" size={22} />
-        <span className="nc-bottom-bar-label">{t('lp.shell.menu', 'Menu')}</span>
-      </button>
-    </nav>
+    <div className="nc-bottom-bar-wrap">
+      <div ref={pillRef} className={`nc-bottom-bar ${active ? 'has-active' : ''}`} role="navigation" aria-label={t('lp.shell.main_navigation', 'Main navigation')}>
+        <div
+          className="nc-bottom-bar-indicator"
+          style={indicator ? { left: indicator.left, width: indicator.width, opacity: 1 } : { opacity: 0 }}
+          aria-hidden="true"
+        />
+        <button type="button" data-tab="recents" className="nc-bottom-bar-item" onClick={() => go(`/${domain}/library/recents`)} aria-label={t('lp.shell.recents', 'Recents')} aria-current={active === 'recents' ? 'page' : undefined} title={t('lp.shell.recents', 'Recents')}>
+          <Icon name="clock" size={20} />
+        </button>
+        <button type="button" data-tab="search" className="nc-bottom-bar-item" onClick={() => go(`/${domain}/search`)} aria-label={t('lp.shell.search', 'Search')} aria-current={active === 'search' ? 'page' : undefined} title={t('lp.shell.search', 'Search')}>
+          <Icon name="magnifyingGlassSmall" size={20} />
+        </button>
+        <button type="button" data-tab="create" className="nc-bottom-bar-item nc-bottom-bar-create" onClick={() => newPage({ kind: 'private' })} aria-label={t('lp.shell.new_page', 'New page')} title={t('lp.shell.new_page', 'New page')}>
+          <Icon name="plus" size={21} />
+        </button>
+        <button type="button" data-tab="favorites" className="nc-bottom-bar-item" onClick={() => go(`/${domain}/library/favorites`)} aria-label={t('lp.shell.favorites', 'Favorites')} aria-current={active === 'favorites' ? 'page' : undefined} title={t('lp.shell.favorites', 'Favorites')}>
+          <Icon name="star" size={20} />
+        </button>
+        <button type="button" data-tab="menu" className="nc-bottom-bar-item" onClick={onOpenSidebar} aria-label={t('lp.shell.sidebar', 'Sidebar')} aria-current={active === 'menu' ? 'page' : undefined} title={t('lp.shell.menu', 'Menu')}>
+          <Icon name="menu" size={20} />
+        </button>
+      </div>
+    </div>
   );
 }
 

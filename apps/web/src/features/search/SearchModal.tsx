@@ -148,11 +148,6 @@ export function SearchModal() {
   const currentPageId = getLocation().route.name === 'page' ? (getLocation().route as { pageId: string }).pageId : null;
 
   useEffect(() => {
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, []);
-
-  useEffect(() => {
     let alive = true;
     const searching = !!query.trim() || filtering;
     setLoading(true);

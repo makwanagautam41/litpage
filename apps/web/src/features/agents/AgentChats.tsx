@@ -21,7 +21,7 @@ function ChatList({ agentId, close, onOpen, onNew }: { agentId: string; close: (
   return (
     <PopoverSurface width={320} maxHeight={420} className="nc-agent-picker">
       <div className="nc-agent-picker-search">
-        <input autoFocus value={q} aria-label={t('lp.agents.search_chats', 'Search chats')} placeholder={t('lp.agents.search_chats', 'Search chats')} onChange={(e) => setQ(e.target.value)} />
+        <input value={q} aria-label={t('lp.agents.search_chats', 'Search chats')} placeholder={t('lp.agents.search_chats', 'Search chats')} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="nc-agent-picker-list" role="listbox" data-testid="agent-chat-list">
         <div role="option" aria-selected={false} className="nc-agent-picker-row" onClick={() => { onNew(); close(); }}>

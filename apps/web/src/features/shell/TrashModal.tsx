@@ -413,7 +413,7 @@ function TeamPicker({ initial, spaceId, onChange }: { initial: string[]; spaceId
     <PopoverSurface width={250} maxHeight={340} className="nc-trash-picker">
       <div className="nc-trash-picker-head">
         <div className="nc-trash-tokens single">
-          <input autoFocus value={q} placeholder={t('lp.shell.search_teams', 'Search teams')} onChange={(e) => setQ(e.target.value)} />
+          <input value={q} placeholder={t('lp.shell.search_teams', 'Search teams')} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
       <div className="lit-scroller vertical nc-trash-picker-list">

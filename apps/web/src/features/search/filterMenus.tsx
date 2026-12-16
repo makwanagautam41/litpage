@@ -80,7 +80,6 @@ function PeoplePicker({ close }: { close: () => void }) {
       <div className="nc-menu-search">
         <div className="nc-input focused">
           <input
-            autoFocus
             placeholder={t('lp.search.search_people', 'Search people')}
             value={q}
             onChange={(e) => { setQ(e.target.value); setActive(0); }}
@@ -154,7 +153,6 @@ function InPagePicker({ close }: { close: () => void }) {
       <div className="nc-menu-search">
         <div className="nc-input focused">
           <input
-            autoFocus
             placeholder={t('lp.search.search_pages', 'Search pages')}
             value={q}
             onChange={(e) => setQ(e.target.value)}

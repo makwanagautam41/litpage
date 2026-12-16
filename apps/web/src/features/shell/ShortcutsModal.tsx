@@ -295,7 +295,7 @@ export function ShortcutsModal() {
             {searching ? (
               <div className="nc-kbd-search">
                 <Icon name="magnifyingGlass" size={18} style={{ color: 'var(--lp-icon-secondary)' }} />
-                <input autoFocus placeholder={t('lp.shell.search_f54f', 'Search…')} value={q} onChange={(e) => setQ(e.target.value)} />
+                <input placeholder={t('lp.shell.search_f54f', 'Search…')} value={q} onChange={(e) => setQ(e.target.value)} />
                 <div role="button" aria-label={t('lp.shell.close_search', 'Close search')} className="nc-kbd-iconbtn" onClick={() => { setSearching(false); setQ(''); }}>
                   <Icon name="close" size={16} style={{ color: 'var(--lp-icon-secondary)' }} />
                 </div>

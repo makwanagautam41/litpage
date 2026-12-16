@@ -231,8 +231,6 @@ export function Menu({ def, close, overlayId, externalQuery, keyTarget, focusLis
       placement: 'right', offset: 0, backdrop: 'none', parent, focusList: true,
       onClose: () => {
         if (subFor.current === it) subFor.current = null;
-        // focus back to the parent's search field while the parent stays open (not on closeAll)
-        if (parent && useOverlays.getState().stack.some((e) => e.id === parent) && !isMobileViewport()) searchRef.current?.focus({ preventScroll: true });
       },
     });
     subClose.current = closeSub;
@@ -288,7 +286,6 @@ export function Menu({ def, close, overlayId, externalQuery, keyTarget, focusLis
             {def.searchIcon && <Icon name="search" size={16} style={{ color: 'var(--lp-icon-secondary)', marginInlineEnd: 6, flexShrink: 0 }} />}
             <input
               ref={searchRef}
-              autoFocus={!isMobileViewport()}
               placeholder={typeof def.search === 'string' ? def.search : 'Search…'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}

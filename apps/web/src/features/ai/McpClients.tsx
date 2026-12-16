@@ -270,7 +270,7 @@ function Approved({ spaceId, initial, onChange, close }: { spaceId: string; init
       {adding ? (
         <>
           <div className="desc">{t('lp.ai.find_mcp_clients_to_approve_any', 'Find MCP clients to approve. Any client a workspace owner connects gets approved automatically.')}</div>
-          <input className="nc-agent-input" autoFocus value={q} placeholder={t('lp.ai.find_mcp_clients', 'Find MCP clients')} onChange={(e) => setQ(e.target.value)} />
+          <input className="nc-agent-input" value={q} placeholder={t('lp.ai.find_mcp_clients', 'Find MCP clients')} onChange={(e) => setQ(e.target.value)} />
           <div className="nc-ai-mcp-pick">
             {candidates.map((c) => {
               const on = picked.includes(c.key);

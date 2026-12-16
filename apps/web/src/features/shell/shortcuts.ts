@@ -14,7 +14,7 @@
 import { useUI } from '../../lib/store/ui.ts';
 import { pushSidebarOpen, replaceSidebarClosed } from '../../lib/sidebarHistory.ts';
 import { transactions } from '../../lib/store/transactions.ts';
-import { getLocation, openPage } from '../../lib/router.ts';
+import { getLocation, navigate, openPage, spaceDomain } from '../../lib/router.ts';
 import { newPage, copyPageLink } from '../page/pageActions.ts';
 import { useSession } from '../../lib/store/session.ts';
 import { ancestorsOf, getBlock, run, setFormat } from '../../lib/blocks.ts';
@@ -75,7 +75,11 @@ export function installGlobalShortcuts(): () => void {
     if (!shift && !alt && (code === 'KeyP' || code === 'KeyK')) {
       const selected = (window.getSelection()?.toString() ?? '').length > 0;
       if (code === 'KeyK' && editing && selected) return;
-      return hit(() => ui.set({ searchOpen: !ui.searchOpen, searchMode: 'search' }));
+      return hit(() => {
+        // Phones use the full-page search; desktop keeps the Quick Find modal.
+        if (window.innerWidth < 600) navigate(`/${spaceDomain(useSession.getState().spaceId)}/search`);
+        else ui.set({ searchOpen: !ui.searchOpen, searchMode: 'search' });
+      });
     }
     // appearance
     if (code === 'KeyL' && shift && alt) return hit(toggleHighContrast);

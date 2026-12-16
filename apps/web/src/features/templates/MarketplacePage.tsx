@@ -263,7 +263,8 @@ function TemplatesTab({ templates, onOpen }: { templates: TemplateInfo[]; onOpen
   };
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const focus = () => searchRef.current?.focus();
+    // search fields deliberately do not take focus automatically
+    const focus = () => {};
     if (focusSearchNext) {
       focusSearchNext = false;
       setTimeout(focus, 0);

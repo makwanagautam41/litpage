@@ -80,7 +80,7 @@ export function TemplatesModal() {
           <div className="nc-tmodal-side-head">{t('lp.templates.templates', 'Templates')}</div>
           <div className="nc-tmodal-search nc-input">
             <Icon name="magnifyingGlass" size={16} style={{ color: 'var(--lp-icon-secondary)', marginRight: 6 }} />
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lp.templates.search_templates', 'Search templates')} />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('lp.templates.search_templates', 'Search templates')} />
           </div>
           <div className="nc-tmodal-groups lit-scroller vertical">
             {loading && <div className="nc-tmodal-empty">…</div>}
