@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
 import { openOverlay, PopoverSurface, useOverlays, type Anchor, type Placement } from './overlay.tsx';
+import { useUI } from '../lib/store/ui.ts';
+import { isMobileViewport } from '../lib/viewport.ts';
 import './menu.css';
 
 export interface MenuItemDef {
@@ -198,6 +200,8 @@ export function Menu({ def, close, overlayId, externalQuery, keyTarget, focusLis
     }
     const keep = it.onSelect?.() === false;
     if (!keep) {
+      // A menu chosen from the phone drawer is a completed action: close the drawer with it.
+      if (isMobileViewport() && useUI.getState().sidebarOpen) useUI.getState().setSidebarOpen(false);
       useOverlays.getState().closeAll();
       close();
     }
@@ -228,7 +232,7 @@ export function Menu({ def, close, overlayId, externalQuery, keyTarget, focusLis
       onClose: () => {
         if (subFor.current === it) subFor.current = null;
         // focus back to the parent's search field while the parent stays open (not on closeAll)
-        if (parent && useOverlays.getState().stack.some((e) => e.id === parent)) searchRef.current?.focus({ preventScroll: true });
+        if (parent && useOverlays.getState().stack.some((e) => e.id === parent) && !isMobileViewport()) searchRef.current?.focus({ preventScroll: true });
       },
     });
     subClose.current = closeSub;
@@ -284,7 +288,7 @@ export function Menu({ def, close, overlayId, externalQuery, keyTarget, focusLis
             {def.searchIcon && <Icon name="search" size={16} style={{ color: 'var(--lp-icon-secondary)', marginInlineEnd: 6, flexShrink: 0 }} />}
             <input
               ref={searchRef}
-              autoFocus
+              autoFocus={!isMobileViewport()}
               placeholder={typeof def.search === 'string' ? def.search : 'Search…'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
