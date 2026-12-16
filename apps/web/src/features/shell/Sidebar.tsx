@@ -90,7 +90,7 @@ export function Sidebar() {
       <nav
         className={`lit-sidebar-container ${docked ? 'open' : 'closed'} ${floating ? 'peek' : ''} ${resizing ? 'resizing' : ''} ${mobile ? 'mobile' : ''}`}
         aria-label={t('lp.shell.sidebar', 'Sidebar')}
-        style={{ width: docked ? w : mobile ? '100vw' : 0 }}
+        style={{ width: docked ? w : 0 }}
       >
         <div style={{ height: '100%' }}>
           <div className="nc-sb-anchor">

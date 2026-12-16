@@ -314,6 +314,15 @@
 .lit-sidebar-container.mobile.peek .lit-sidebar { box-shadow: var(--lp-shadow-outset-large); background: var(--lp-bg-secondary); }
 .lit-sidebar-container.mobile.peek .nc-sb-floating-bg { display: none; }
 
+/* Mobile: sidebar becomes an overlay drawer so content stays visible underneath. */
+@media (max-width: 599px) {
+  .lit-sidebar-container { background: transparent; box-shadow: none; overflow: visible; }
+  .lit-sidebar-container.closed { width: 0 !important; }
+  .lit-sidebar-container.mobile.peek .nc-sb-anchor { width: min(320px, calc(100vw - 48px)); }
+  .lit-sidebar-container.mobile.peek .lit-sidebar { height: 100% !important; transform: translateX(0) translateY(0) !important; border-radius: 0 14px 14px 0; }
+  .lit-sidebar-container.mobile.peek .nc-sb-frame { border-radius: 0 14px 14px 0; }
+}
+
 .nc-sb-view-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lp-icon-secondary); }
 .nc-sb-section-drag.dragging { opacity: 0.4; }
 .nc-sb-section-drag.drop-before > .nc-sb-section::before, .nc-sb-section-drag.drop-after > .nc-sb-section::after {
