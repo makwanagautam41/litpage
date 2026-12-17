@@ -598,8 +598,8 @@
     body { margin: 0; padding-top: env(safe-area-inset-top, 0); }
     .lit-frame { padding: 0; margin: 0; }
     .nc-frame-content { padding: 0; margin: 0; }
-    .lit-topbar { display: none; }
-    .lit-topbar-breadcrumb-region { display: none; }
+    .lit-topbar { display: flex; }
+    .lit-topbar-breadcrumb-region { display: flex; }
     .nc-msearch { padding: 8px; }
     .nc-mset { padding: 8px; }
     .nc-set-scroller { padding: 12px; }
