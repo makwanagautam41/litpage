@@ -198,13 +198,13 @@ export const handlers = {
       if (text || p.type === 'checkbox') lines.push(`${questionName(q, l.collection.schema)}: ${p.type === 'checkbox' ? (text === 'Yes' ? 'Yes' : 'No') : text}`);
     }
     const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-    sendMail({
+    const mailId = sendMail({
       to, kind: 'form_response_copy', meta: { viewId: l.view.id, pageId: page.id },
       subject: `Your response to ${title}`,
       text: `Here is a copy of your response to ${title}.\n\n${lines.join('\n')}`,
       html: `<p>Here is a copy of your response to <b>${esc(title)}</b>.</p>${lines.map((x) => `<p>${esc(x)}</p>`).join('')}`,
     });
-    return { to };
+    return { to, mailId: mailId ?? undefined };
   },
 
   /** Create a response row: {answers: {[questionId]: value}} → {pageId} | {errors: {[questionId]: message}}. */

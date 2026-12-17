@@ -9,6 +9,7 @@ import { navigate } from '../../lib/router.ts';
 import { useSession } from '../../lib/store/session.ts';
 import { useUI } from '../../lib/store/ui.ts';
 import { Icon } from '../../components/Icon.tsx';
+import { MailDeliveryStatus } from '../../components/MailDeliveryStatus.tsx';
 import { openMenu } from '../../components/Menu.tsx';
 import { getLocale, LOCALES, setLocale, t } from '../shell/i18n.ts';
 import koCatalog from '../shell/i18n.ko-KR.json';
@@ -238,6 +239,7 @@ function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
   const [devCode, setDevCode] = useState<string | null>(null);
+  const [mailId, setMailId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [hasPassword, setHasPassword] = useState(false);
@@ -268,13 +270,16 @@ function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
     setCode('');
     setPassword('');
     setDevCode(null);
+    setMailId(null);
     setError(null);
     setTimeout(() => emailRef.current?.focus(), 0);
   };
 
   const sendCode = async (addr: string) => {
-    const res = await api('sendSignInCode', { email: addr });
+    setMailId(null);
+    const res = await api<{ devCode?: string; mailId?: string }>('sendSignInCode', { email: addr });
     setDevCode(res.devCode ?? null);
+    setMailId(res.mailId ?? null);
     setResendIn(RESEND_SECONDS);
   };
 
@@ -482,6 +487,7 @@ function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
               <span>{t('lp.auth.check_your_inbox_for_a_code', 'Check your inbox for a code')}</span>
               {devCode && <span className="nc-auth-dev"> · {t('lp.auth.development_code', 'Development code:')} <b>{devCode}</b></span>}
             </div>
+            <MailDeliveryStatus mailId={mailId} className="nc-auth-mail-status" />
           </>
         )}
         {step === 'mfa' && mfa && (

@@ -14,7 +14,7 @@ import { getRecord } from './db.ts';
 import { saveRecord } from './seed.ts';
 import { realtime } from './realtime.ts';
 import { registerJobHandler, scheduleJob, cancelJob } from './scheduler.ts';
-import { sendMail, sendMailSmptLite, appUrl, mailTemplates } from './mail.ts';
+import { sendMail, appUrl, mailTemplates } from './mail.ts';
 
 export type NotificationInput = {
   user_id: string;
@@ -243,48 +243,18 @@ registerJobHandler('notification-email', (payload: { notificationId?: string }) 
 });
 
 /** "X invited you to <workspace>" email for people added through Settings › Members / Add members (WS invite). */
-export function sendWorkspaceInviteEmail(spaceId: string, inviterId: string, userId: string) {
+export function sendWorkspaceInviteEmail(spaceId: string, inviterId: string, userId: string): string | null {
   const user = getRecord<UserRecord>('lit_user', userId);
   const space = getRecord<SpaceRecord>('space', spaceId);
-  if (!user?.email || !space || userId === inviterId) return;
+  if (!user?.email || !space || userId === inviterId) return null;
   const content = mailTemplates.workspaceInvite({ inviter: nameOf(inviterId), workspace: space.name, url: appUrl(`/${space.domain}`) });
-  const to = user.email.trim().toLowerCase();
-  // Try SMTPLite API first if configured
-  const apiKey = process.env.NC_SMTPLITE_API_KEY;
-  if (apiKey) {
-    ;(async () => {
-      try {
-        await sendMailSmptLite({ to, subject: content.subject, html: content.html, text: content.text });
-      } catch (e) {
-        const errMsg = e instanceof Error ? e.message : String(e);
-        console.error(`[smtplite workspace invite] failed: ${errMsg}`);
-      }
-    })();
-  }
-  // Also store in mail outbox as fallback
-  sendMail({ to, toUserId: userId, kind: 'workspace_invite', ...content, meta: { spaceId } });
+  return sendMail({ to: user.email.trim().toLowerCase(), toUserId: userId, kind: 'workspace_invite', ...content, meta: { spaceId } });
 }
 
-/** Login code email sent via SMTPLite API or local mail outbox. */
-export function sendLoginCodeEmail(email: string, code: string) {
+/** Login code email. Delivered by sendMail through SMTPLite (the only email channel). Returns the local mail id. */
+export function sendLoginCodeEmail(email: string, code: string): string | null {
   const content = mailTemplates.loginCode(code);
-  const to = email.trim().toLowerCase();
-  // Try SMTPLite API first if configured
-  const apiKey = process.env.NC_SMTPLITE_API_KEY;
-  if (apiKey) {
-    // Fire and forget - send via SMTPLite
-    // We use setTimeout to not block, but in production this should be proper async
-    ;(async () => {
-      try {
-        await sendMailSmptLite({ to, subject: content.subject, html: content.html, text: content.text });
-      } catch (e) {
-        const errMsg = e instanceof Error ? e.message : String(e);
-        console.error(`[smtplite login code] failed: ${errMsg}`);
-      }
-    })();
-  }
-  // Also store in mail outbox as fallback
-  sendMail({ to, kind: 'login_code', ...content, sensitive: true });
+  return sendMail({ to: email.trim().toLowerCase(), kind: 'login_code', ...content, sensitive: true });
 }
 
 /** Settings › Requests (api/modules/workspace.ts calls these): a member asked to add people / upgrade

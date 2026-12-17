@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 import { validateAnswer, visibleQuestionIds, type DateAnswer, type FileAnswer, type FormAnswer, type FormCondition, type FormQuestion, type FormSubmitScreen } from '@nc/shared/form/index.ts';
 import { api, uploadFile } from '../../../../lib/api.ts';
+import { useMailDeliveryStatus } from '../../../../components/MailDeliveryStatus.tsx';
 import { Icon } from '../../../../components/Icon.tsx';
 import { OptionPill } from '../../properties/ValueView.tsx';
 import './form.css';
@@ -63,18 +64,38 @@ function EmailCopy({ form, pageId }: { form: PublicForm; pageId: string }) {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'error'>('idle');
   const [msg, setMsg] = useState('');
+  const [mailId, setMailId] = useState<string | null>(null);
+  const [to, setTo] = useState('');
+  const delivery = useMailDeliveryStatus(mailId);
   const send = async () => {
     setState('busy');
+    setMsg('');
+    setMailId(null);
+    setTo('');
     try {
-      const r = await api<{ to: string }>('emailFormResponse', { viewId: form.viewId, pageId, email: form.submitAs ? undefined : email.trim() });
-      setState('sent');
-      setMsg(form.submitAs ? `Email sent to ${r.to}` : 'Email sent!');
+      const r = await api<{ to: string; mailId?: string }>('emailFormResponse', { viewId: form.viewId, pageId, email: form.submitAs ? undefined : email.trim() });
+      setTo(r.to);
+      if (r.mailId) {
+        setMailId(r.mailId);
+        setState('sent');
+      } else {
+        setState('error');
+        setMsg('Email could not be delivered. Try again later.');
+      }
     } catch (e) {
       setState('error');
       setMsg((e as Error).message || 'Something went wrong while processing that request. Please try again later.');
     }
   };
-  if (state === 'sent') return <div className="nc-form-done-sub" data-testid="form-email-sent">{msg}</div>;
+  if (state === 'sent') {
+    if (delivery?.status === 'failed') {
+      return <div className="nc-form-error" role="alert">{delivery.error ? `Email could not be delivered: ${delivery.error}` : 'Email could not be delivered. Try again later.'}</div>;
+    }
+    if (delivery?.status === 'sent' || delivery?.status === 'stored') {
+      return <div className="nc-form-done-sub" data-testid="form-email-sent">{form.submitAs ? `Email sent to ${to}` : 'Email sent!'}</div>;
+    }
+    return <div className="nc-form-done-sub" role="status">{form.submitAs ? `Sending email to ${to}…` : 'Sending email…'}</div>;
+  }
   return (
     <div className="nc-form-email-copy">
       {!form.submitAs && <div className="nc-form-done-sub">Enter your email to receive a copy of your submission.</div>}

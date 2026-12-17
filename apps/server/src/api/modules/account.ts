@@ -287,13 +287,13 @@ export const handlers: Record<string, Handler> = {
     db.prepare(`INSERT INTO email_verifications (user_id, email, code_hash, expires, attempts) VALUES (?, ?, ?, ?, 0)
                 ON CONFLICT(user_id, email) DO UPDATE SET code_hash = excluded.code_hash, expires = excluded.expires, attempts = 0`)
       .run(uid, e, codeHash(code), Date.now() + CODE_TTL_MS);
-    sendMail({
+    const mailId = sendMail({
       to: e, toUserId: uid, kind: 'verify_email', sensitive: true,
       subject: `Your Litpage verification code is ${code}`,
       text: `Verify your email\n\nEnter this code in Litpage to add ${e} to your account:\n\n${code}\n\nIf you didn't request this, you can ignore this email.`,
       html: `<p>Enter this code in Litpage to add <b>${esc(e)}</b> to your account:</p><p style="font-size:24px;font-weight:700;letter-spacing:2px">${esc(code)}</p><p>If you didn't request this, you can ignore this email.</p>`,
     });
-    return { email: e, ...(devLoginCodesEnabled() ? { devCode: code } : {}) };
+    return { email: e, mailId: mailId ?? undefined, ...(devLoginCodesEnabled() ? { devCode: code } : {}) };
   },
   verifySecondaryEmail(ctx, { email, code }) {
     const uid = requireUser(ctx);

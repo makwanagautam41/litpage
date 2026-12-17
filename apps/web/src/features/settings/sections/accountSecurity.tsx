@@ -7,6 +7,7 @@ import { api } from '../../../lib/api.ts';
 import { records } from '../../../lib/store/records.ts';
 import { useUI } from '../../../lib/store/ui.ts';
 import { Icon } from '../../../components/Icon.tsx';
+import { MailDeliveryStatus } from '../../../components/MailDeliveryStatus.tsx';
 import { openMenu } from '../../../components/Menu.tsx';
 import { getLocale, t } from '../../shell/i18n.ts';
 import { Badge, Button, msg, openSubDialog, rich } from '../ui.tsx';
@@ -487,7 +488,7 @@ export function openManageEmails(onChange: () => void) {
 
 function ManageEmails({ close, onChange }: { close: () => void; onChange: () => void }) {
   const [sec, setSec] = useState<AccountSecurity | null>(null);
-  const [adding, setAdding] = useState<null | { step: 'email' } | { step: 'code'; email: string; devCode?: string }>(null);
+  const [adding, setAdding] = useState<null | { step: 'email' } | { step: 'code'; email: string; devCode?: string; mailId?: string }>(null);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
@@ -498,8 +499,8 @@ function ManageEmails({ close, onChange }: { close: () => void; onChange: () => 
     const e = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return setErr(t('lp.settings.enter_a_valid_email_address', 'Use a valid email address.'));
     try {
-      const r = await api<{ email: string; devCode?: string }>('addSecondaryEmail', { email: e });
-      setAdding({ step: 'code', email: r.email, devCode: r.devCode });
+      const r = await api<{ email: string; devCode?: string; mailId?: string }>('addSecondaryEmail', { email: e });
+      setAdding({ step: 'code', email: r.email, devCode: r.devCode, mailId: r.mailId });
     } catch (er) {
       setErr((er as Error).message);
     }
@@ -557,6 +558,7 @@ function ManageEmails({ close, onChange }: { close: () => void; onChange: () => 
         <h3>{t('lp.settings.confirm_your_email_address', 'Confirm your email address')}</h3>
         <div className="desc">{t('lp.settings.check_your_inbox_for_the_verification', 'Check your inbox for the verification code we sent, then use it to confirm this address is yours')}</div>
         <div className="desc">{t('lp.settings.sent_a_code_to', 'Sent a code to {email}', { email: adding.email })}</div>
+        <MailDeliveryStatus mailId={adding.mailId} />
         <CodeInput label={t('lp.settings.verification_code', 'Verification code')} value={code} onChange={setCode} onEnter={() => void verify()} placeholder="000000" />
         {adding.devCode && <div className="nc-auth-hint nc-set-muted small">{t('lp.settings.development_code', 'Development code:')} <b>{adding.devCode}</b></div>}
         {err && <div className="error">{err}</div>}

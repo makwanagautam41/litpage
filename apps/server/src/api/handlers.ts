@@ -20,6 +20,7 @@ import { getSnapshot, listActivity, listSnapshots, takeSnapshot } from '../histo
 import { redactVersionData } from '../versionAccess.ts';
 import { realtime } from '../realtime.ts';
 import { sendLoginCodeEmail, sendWorkspaceInviteEmail } from '../notify.ts';
+import { getMailDeliveryStatus } from '../mail.ts';
 import { createLoginChallenge, listFactors, mfaEnabled } from '../mfa.ts';
 import { audit, auditAccount } from '../audit.ts';
 import { passwordProblem } from '../policy.ts';
@@ -203,10 +204,23 @@ export const handlers: Record<string, Handler> = {
       throw new RateLimitError('Too many login codes were requested for this email. Try again later.');
     }
     const code = issueLoginCode(e);
-    sendLoginCodeEmail(e, code); // mail outbox (SMTP only when NC_SMTP_URL is set)
+    const mailId = sendLoginCodeEmail(e, code); // delivered only via the SMTPLite API
     const dev = devLoginCodesEnabled();
     if (dev) console.log(`[auth] login code for ${e}: ${code}`); // never logged unless dev login codes are on
-    return { csrfState: newId(), ...(dev ? { devCode: code } : {}) };
+    return { csrfState: newId(), mailId: mailId ?? undefined, ...(dev ? { devCode: code } : {}) };
+  },
+  /** Live SMTPLite delivery status for an email initiated by the website (keyed by unguessable local mail id). */
+  getMailDeliveryStatus(ctx, { mailId }) {
+    if (!exemptIp(ctx.ip) && !hit(`mail-status:ip:${ctx.ip}`, 1200, 60_000)) throw new RateLimitError();
+    const id = typeof mailId === 'string' ? mailId.trim() : '';
+    if (!/^[0-9a-fA-F-]{36}$/.test(id)) throw new ApiError('Email status not found.', 404);
+    const st = getMailDeliveryStatus(id);
+    if (!st) throw new ApiError('Email status not found.', 404);
+    // Anonymous rows (login codes / public form copies) are protected by the unguessable id;
+    // signed-in user rows only answer to their owner.
+    if (st.ownerUserId && st.ownerUserId !== ctx.userId) throw new ApiError('Email status not found.', 404);
+    const { ownerUserId: _owner, ...client } = st;
+    return client;
   },
   signInWithEmail(ctx, { email, code, password }) {
     const e = String(email ?? '').trim().toLowerCase();
