@@ -1,10 +1,12 @@
 /* Litpage design tokens. Palette based on the Tailwind CSS default color palette (MIT License). */
 
-:root, .lit-light-theme {
+:root,
+.lit-light-theme {
   --lp-bg-inverse: #27272a;
   --lp-avatar-idle-outline: #f4f4f5;
   --lp-assistant-avatar-bg: #fafafa;
-  --lp-avatar-box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 3px 8px rgb(0 0 0 / 0.10);
+  --lp-avatar-box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.08), 0 3px 8px rgb(0 0 0 / 0.1);
   --lp-bg-accent: #27272a;
   --lp-bg-elevated: #ffffff;
   --lp-bg-interactive: #f4f4f5;
@@ -42,12 +44,15 @@
   --lp-brown-text-accent: #44403c;
   --lp-brown-text-primary: #44403c;
   --lp-brown-text-secondary: #57534e;
-  --lp-button-focus-ring: 0 0 0 1px rgb(250 250 250) inset, 0 0 0 3px rgb(79 70 229 / 0.65);
-  --lp-button-box-shadow: inset 0 0 0 1px rgb(24 24 27 / 0.10), 0 1px 2px rgb(0 0 0 / 0.07);
+  --lp-button-focus-ring:
+    0 0 0 1px rgb(250 250 250) inset, 0 0 0 3px rgb(79 70 229 / 0.65);
+  --lp-button-box-shadow:
+    inset 0 0 0 1px rgb(24 24 27 / 0.1), 0 1px 2px rgb(0 0 0 / 0.07);
   --lp-button-group-background: #ffffff;
   --lp-calendar-item-background: #ffffff;
   --lp-code-block-bg: #f4f4f5;
-  --lp-focus-shadow: 0 0 0 1px rgb(99 102 241 / 0.55) inset, 0 0 0 2px rgb(99 102 241 / 0.28);
+  --lp-focus-shadow:
+    0 0 0 1px rgb(99 102 241 / 0.55) inset, 0 0 0 2px rgb(99 102 241 / 0.28);
   --lp-gray-bg-accent: #52525b;
   --lp-gray-bg-primary: #fafafa;
   --lp-gray-bg-secondary: rgb(244 244 245 / 0.75);
@@ -73,7 +78,8 @@
   --lp-icon-primary: #09090b;
   --lp-icon-secondary: #52525b;
   --lp-icon-tertiary: #71717a;
-  --lp-input-focus-ring: 0 0 0 1px rgb(250 250 250) inset, 0 0 0 3px rgb(79 70 229 / 0.65);
+  --lp-input-focus-ring:
+    0 0 0 1px rgb(250 250 250) inset, 0 0 0 3px rgb(79 70 229 / 0.65);
   --lp-orange-bg-accent: #ea580c;
   --lp-orange-bg-accent-secondary: #f97316;
   --lp-orange-bg-primary: #fff7ed;
@@ -118,12 +124,18 @@
   --lp-red-text-primary: #be123c;
   --lp-red-text-secondary: #e11d48;
   --lp-regular-emoji-color: #09090b;
-  --lp-shadow-basic-large: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.08);
-  --lp-shadow-basic-small: 0 1px 2px rgb(0 0 0 / 0.05), 0 2px 6px rgb(0 0 0 / 0.06);
-  --lp-shadow-outset-large: 0 0 0 1px rgb(24 24 27 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
-  --lp-shadow-outset-medium: 0 0 0 1px rgb(24 24 27 / 0.08), 0 4px 12px rgb(0 0 0 / 0.10);
-  --lp-shadow-outset-screen: 0 0 0 1px rgb(24 24 27 / 0.10), 0 20px 44px rgb(0 0 0 / 0.20);
-  --lp-shadow-outset-small: 0 0 0 1px rgb(24 24 27 / 0.07), 0 2px 6px rgb(0 0 0 / 0.08);
+  --lp-shadow-basic-large:
+    0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.08);
+  --lp-shadow-basic-small:
+    0 1px 2px rgb(0 0 0 / 0.05), 0 2px 6px rgb(0 0 0 / 0.06);
+  --lp-shadow-outset-large:
+    0 0 0 1px rgb(24 24 27 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
+  --lp-shadow-outset-medium:
+    0 0 0 1px rgb(24 24 27 / 0.08), 0 4px 12px rgb(0 0 0 / 0.1);
+  --lp-shadow-outset-screen:
+    0 0 0 1px rgb(24 24 27 / 0.1), 0 20px 44px rgb(0 0 0 / 0.2);
+  --lp-shadow-outset-small:
+    0 0 0 1px rgb(24 24 27 / 0.07), 0 2px 6px rgb(0 0 0 / 0.08);
   --lp-sidebar-secondary-color: #52525b;
   --lp-teal-bg-accent-secondary: #14b8a6;
   --lp-text-accent: #3f3f46;
@@ -262,7 +274,8 @@
   --lp-bg-inverse: #3f3f46;
   --lp-avatar-idle-outline: #52525b;
   --lp-assistant-avatar-bg: #e4e4e7;
-  --lp-avatar-box-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 4px 10px rgb(0 0 0 / 0.32);
+  --lp-avatar-box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.28), 0 4px 10px rgb(0 0 0 / 0.32);
   --lp-bg-accent: #27272a;
   --lp-bg-elevated: #27272a;
   --lp-bg-interactive: #27272a;
@@ -300,12 +313,15 @@
   --lp-brown-text-accent: #a8a29e;
   --lp-brown-text-primary: #d6d3d1;
   --lp-brown-text-secondary: #a8a29e;
-  --lp-button-focus-ring: 0 0 0 1px rgb(9 9 11) inset, 0 0 0 3px rgb(129 140 248 / 0.72);
-  --lp-button-box-shadow: inset 0 0 0 1px rgb(161 161 170 / 0.20), 0 1px 3px rgb(0 0 0 / 0.28);
+  --lp-button-focus-ring:
+    0 0 0 1px rgb(9 9 11) inset, 0 0 0 3px rgb(129 140 248 / 0.72);
+  --lp-button-box-shadow:
+    inset 0 0 0 1px rgb(161 161 170 / 0.2), 0 1px 3px rgb(0 0 0 / 0.28);
   --lp-button-group-background: #3f3f46;
   --lp-calendar-item-background: #3f3f46;
   --lp-code-block-bg: #27272a;
-  --lp-focus-shadow: 0 0 0 1px rgb(129 140 248 / 0.65) inset, 0 0 0 2px rgb(129 140 248 / 0.38);
+  --lp-focus-shadow:
+    0 0 0 1px rgb(129 140 248 / 0.65) inset, 0 0 0 2px rgb(129 140 248 / 0.38);
   --lp-gray-bg-accent: #a1a1aa;
   --lp-gray-bg-primary: rgb(9 9 11 / 0.45);
   --lp-gray-bg-secondary: rgb(24 24 27 / 0.65);
@@ -331,7 +347,8 @@
   --lp-icon-primary: #fafafa;
   --lp-icon-secondary: #d4d4d8;
   --lp-icon-tertiary: #a1a1aa;
-  --lp-input-focus-ring: 0 0 0 1px rgb(9 9 11) inset, 0 0 0 3px rgb(129 140 248 / 0.72);
+  --lp-input-focus-ring:
+    0 0 0 1px rgb(9 9 11) inset, 0 0 0 3px rgb(129 140 248 / 0.72);
   --lp-orange-bg-accent: #fb923c;
   --lp-orange-bg-accent-secondary: #fdba74;
   --lp-orange-bg-primary: rgb(67 20 7 / 0.45);
@@ -376,12 +393,18 @@
   --lp-red-text-primary: #fda4af;
   --lp-red-text-secondary: #fb7185;
   --lp-regular-emoji-color: #fafafa;
-  --lp-shadow-basic-large: 0 1px 2px rgb(0 0 0 / 0.28), 0 8px 24px rgb(0 0 0 / 0.34);
-  --lp-shadow-basic-small: 0 1px 2px rgb(0 0 0 / 0.24), 0 3px 10px rgb(0 0 0 / 0.26);
-  --lp-shadow-outset-large: 0 0 0 1px rgb(161 161 170 / 0.18), 0 14px 32px rgb(0 0 0 / 0.42);
-  --lp-shadow-outset-medium: 0 0 0 1px rgb(161 161 170 / 0.16), 0 6px 16px rgb(0 0 0 / 0.34);
-  --lp-shadow-outset-screen: 0 0 0 1px rgb(161 161 170 / 0.18), 0 24px 52px rgb(0 0 0 / 0.56);
-  --lp-shadow-outset-small: 0 0 0 1px rgb(161 161 170 / 0.14), 0 3px 10px rgb(0 0 0 / 0.28);
+  --lp-shadow-basic-large:
+    0 1px 2px rgb(0 0 0 / 0.28), 0 8px 24px rgb(0 0 0 / 0.34);
+  --lp-shadow-basic-small:
+    0 1px 2px rgb(0 0 0 / 0.24), 0 3px 10px rgb(0 0 0 / 0.26);
+  --lp-shadow-outset-large:
+    0 0 0 1px rgb(161 161 170 / 0.18), 0 14px 32px rgb(0 0 0 / 0.42);
+  --lp-shadow-outset-medium:
+    0 0 0 1px rgb(161 161 170 / 0.16), 0 6px 16px rgb(0 0 0 / 0.34);
+  --lp-shadow-outset-screen:
+    0 0 0 1px rgb(161 161 170 / 0.18), 0 24px 52px rgb(0 0 0 / 0.56);
+  --lp-shadow-outset-small:
+    0 0 0 1px rgb(161 161 170 / 0.14), 0 3px 10px rgb(0 0 0 / 0.28);
   --lp-sidebar-secondary-color: #a1a1aa;
   --lp-teal-bg-accent-secondary: #5eead4;
   --lp-text-accent: #d4d4d8;
@@ -571,9 +594,12 @@
   --lp-blue-button-hover-background: #3291ff;
   --lp-blue-button-pressed-background: #0060d0;
   --lp-blue-text-inverse-primary: #ffffff;
-  --lp-button-focus-ring: 0 0 0 1px rgb(10 10 10) inset, 0 0 0 3px rgb(50 145 255 / 0.7);
-  --lp-input-focus-ring: 0 0 0 1px rgb(10 10 10) inset, 0 0 0 3px rgb(50 145 255 / 0.7);
-  --lp-focus-shadow: 0 0 0 1px rgb(50 145 255 / 0.65) inset, 0 0 0 2px rgb(50 145 255 / 0.38);
+  --lp-button-focus-ring:
+    0 0 0 1px rgb(10 10 10) inset, 0 0 0 3px rgb(50 145 255 / 0.7);
+  --lp-input-focus-ring:
+    0 0 0 1px rgb(10 10 10) inset, 0 0 0 3px rgb(50 145 255 / 0.7);
+  --lp-focus-shadow:
+    0 0 0 1px rgb(50 145 255 / 0.65) inset, 0 0 0 2px rgb(50 145 255 / 0.38);
 
   /* subtle white-alpha interactive layers */
   --lp-bg-interactive-transparent: rgb(255 255 255 / 0.06);
@@ -585,25 +611,50 @@
   --lp-button-hover-background-transparent: rgb(255 255 255 / 0.08);
 
   /* shadows step down to match the darker surfaces */
-  --lp-shadow-outset-small: 0 0 0 1px rgb(255 255 255 / 0.08), 0 3px 10px rgb(0 0 0 / 0.4);
-  --lp-shadow-outset-medium: 0 0 0 1px rgb(255 255 255 / 0.08), 0 6px 16px rgb(0 0 0 / 0.45);
-  --lp-shadow-outset-large: 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 32px rgb(0 0 0 / 0.55);
-  --lp-shadow-outset-screen: 0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 52px rgb(0 0 0 / 0.65);
+  --lp-shadow-outset-small:
+    0 0 0 1px rgb(255 255 255 / 0.08), 0 3px 10px rgb(0 0 0 / 0.4);
+  --lp-shadow-outset-medium:
+    0 0 0 1px rgb(255 255 255 / 0.08), 0 6px 16px rgb(0 0 0 / 0.45);
+  --lp-shadow-outset-large:
+    0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 32px rgb(0 0 0 / 0.55);
+  --lp-shadow-outset-screen:
+    0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 52px rgb(0 0 0 / 0.65);
 
   /* legacy gray/zinc roles now follow the same near-black scale (no blue, no pure black) */
   --lp-gray-bg-accent: #1f1f1f;
 
   /* mobile: remove excess page inset so content fills the viewport without */
   @media (max-width: 599px) {
-    body { margin: 0; padding-top: env(safe-area-inset-top, 0); }
-    .lit-frame { padding: 0; margin: 0; }
-    .nc-frame-content { padding: 0; margin: 0; }
-    .lit-topbar { display: flex; }
-    .lit-topbar-breadcrumb-region { display: flex; }
-    .nc-msearch { padding: 8px; }
-    .nc-mset { padding: 8px; }
-    .nc-set-scroller { padding: 12px; }
-    .nc-mset-detail-scroll .nc-set-scroller { padding: 12px; }
+    body {
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0);
+    }
+    .lit-frame {
+      padding: 0;
+      margin: 0;
+    }
+    .nc-frame-content {
+      padding: 0;
+      margin: 0;
+    }
+    /* .lit-topbar {
+      display: flex;
+    } */
+    .lit-topbar-breadcrumb-region {
+      display: flex;
+    }
+    .nc-msearch {
+      padding: 8px;
+    }
+    .nc-mset {
+      padding: 8px;
+    }
+    .nc-set-scroller {
+      padding: 12px;
+    }
+    .nc-mset-detail-scroll .nc-set-scroller {
+      padding: 12px;
+    }
   }
   --lp-gray-bg-accent-secondary: #2e2e2e;
   --lp-gray-bg-primary: rgb(10 10 10 / 0.45);
@@ -626,5 +677,6 @@
   --lp-badge-neutral-bg: rgb(255 255 255 / 0.07);
   --lp-badge-neutral-subtle-bg: rgb(255 255 255 / 0.04);
   --lp-marketplace-editorial-neutral-bg: rgb(17 17 17 / 0.65);
-  --lp-button-box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4);
+  --lp-button-box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4);
 }
