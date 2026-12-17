@@ -15,6 +15,12 @@ services:
       NC_DATA_DIR: /data
       # No reverse proxy in front right now.
       NC_TRUST_PROXY: "0"
+      # Talk to the SMTPLite container directly over the shared Docker network
+      # (`smtp-server:5000`); no Tailscale hop needed when both are on the same VPS.
+      NC_SMTPLITE_BASE_URL: ${NC_SMTPLITE_BASE_URL:-http://smtp-server:5000}
+    networks:
+      - default
+      - smtplite
     volumes:
       - litpage-server-data:/data
     healthcheck:
@@ -31,3 +37,9 @@ services:
 
 volumes:
   litpage-server-data:
+
+networks:
+  default: {}
+  # Created by the SMTPLite stack (`name: smtplite` in its docker-compose.yml).
+  smtplite:
+    external: true

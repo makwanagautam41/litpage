@@ -96,7 +96,9 @@ export interface MailContent {
 }
 
 const EMAIL_RE = /^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/;
-const SMTPLITE_BASE = "https://smtplite-api.tail69e379.ts.net";
+const SMTPLITE_BASE = (
+  process.env.NC_SMTPLITE_BASE_URL || "https://smtplite-api.tail69e379.ts.net"
+).replace(/\/+$/, "");
 // SMTPLite uses the sender authenticated to the API key; this is the expected
 // sender for Litpage emails and is validated against status responses.
 const SMTPLITE_FROM = (
@@ -141,6 +143,41 @@ interface SmtpLiteSendResult {
   error: string | null;
   httpStatus: number | null;
   raw: string;
+}
+
+/** Human-readable fetch failure including undici's hidden `cause` (DNS/connect/TLS details). */
+function fetchErrorDetail(e: unknown): string {
+  const parts: string[] = [];
+  const seen = new Set<unknown>();
+  const visit = (err: any, depth: number): void => {
+    if (!err || seen.has(err) || depth > 4) return;
+    seen.add(err);
+    const msg =
+      typeof err.message === "string"
+        ? err.message
+        : typeof err === "string"
+          ? err
+          : String(err);
+    const code = typeof err.code === "string" ? err.code : "";
+    const addr =
+      err.address || err.port
+        ? `${err.address ?? ""}${err.port ? `:${err.port}` : ""}`
+        : "";
+    const extras = [
+      code && !msg.includes(code) ? `[${code}]` : "",
+      addr && !msg.includes(addr) ? `(${addr})` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const piece = [msg, extras].filter(Boolean).join(" ");
+    if (piece) parts.push(piece);
+    if (Array.isArray(err.errors)) {
+      for (const sub of err.errors) visit(sub, depth + 1);
+    }
+    if (err.cause) visit(err.cause, depth + 1);
+  };
+  visit(e, 0);
+  return parts.join(": ") || "unknown error";
 }
 
 /** POST /api/email/send. Logs the request, raw response and any error; returns the provider email id. */
@@ -215,9 +252,11 @@ async function requestSmtpLiteSend(m: {
     console.log(`[smtplite] accepted id=${id} to=${to}`);
     return { id, error: null, httpStatus: res.status, raw };
   } catch (e) {
-    const errMsg = e instanceof Error ? e.message : String(e);
-    const error = `SMTPLite send request failed: ${errMsg}`;
-    console.error(`[smtplite] request exception to=${to}: ${errMsg}`);
+    const errMsg = fetchErrorDetail(e);
+    const error = `SMTPLite send request failed (${SMTPLITE_BASE}): ${errMsg}`;
+    console.error(
+      `[smtplite] request exception to=${to} url=${SMTPLITE_BASE}/api/email/send: ${errMsg}`,
+    );
     return { id: null, error, httpStatus: null, raw: "" };
   }
 }
@@ -395,9 +434,9 @@ export async function getMailSmptLiteStatus(
     }
     return state;
   } catch (e) {
-    const errMsg = e instanceof Error ? e.message : String(e);
+    const errMsg = fetchErrorDetail(e);
     console.error(
-      `[smtplite] status request exception providerId=${providerId}: ${errMsg}`,
+      `[smtplite] status request exception providerId=${providerId} url=${url}: ${errMsg}`,
     );
     return null;
   }
@@ -758,9 +797,9 @@ async function connectEventStream(
     if (tracker.stopped || tracker.ac.signal.aborted) {
       console.log(`[smtplite] events stream closed providerId=${providerId}`);
     } else {
-      const errMsg = e instanceof Error ? e.message : String(e);
+      const errMsg = fetchErrorDetail(e);
       console.error(
-        `[smtplite] events stream error providerId=${providerId}: ${errMsg}`,
+        `[smtplite] events stream error providerId=${providerId} url=${url}: ${errMsg}`,
       );
     }
     return { terminal: false, connected: false };

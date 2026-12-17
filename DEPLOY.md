@@ -92,10 +92,17 @@ NC_PUBLIC_URL=https://app.example.com
 NC_ALLOWED_ORIGINS=https://app.example.com
 NC_BOOTSTRAP_EMAIL=you@example.com
 NC_BOOTSTRAP_PASSWORD=use-a-long-random-password
+NC_SMTPLITE_API_KEY=<your SMTPLite API key>
 ```
 
-Optional: SMTP (`NC_SMTP_URL`, `NC_MAIL_FROM`) and AI keys (`OPENAI_API_KEY` / `ANTHROPIC_API_KEY`).
-Do **not** set `NC_DEMO_MODE` for a personal production instance.
+Outgoing email (login codes, invites, notifications) goes exclusively through the SMTPLite API. If SMTPLite runs
+on the same VPS in its own Docker stack (network `smtplite`, service `smtp-server:5000`), the included compose file
+joins that external network and sets `NC_SMTPLITE_BASE_URL` to `http://smtp-server:5000` by default — no Tailscale
+hop is needed. Otherwise the default base URL is a Tailscale hostname (`smtplite-api.tail69e379.ts.net`), so the VPS
+must be able to reach it (join the tailnet with Tailscale, or set `NC_SMTPLITE_BASE_URL` to another reachable HTTPS
+URL).
+Optional: AI keys (`OPENAI_API_KEY` / `ANTHROPIC_API_KEY`).
+Do **not** set `NC_DEMO_MODE` or `NC_DEV_LOGIN_CODES` for a personal production instance.
 
 Publish the image from your machine first (run this in the repo root):
 

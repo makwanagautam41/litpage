@@ -177,7 +177,9 @@ Set these as environment variables (in development, `apps/server/.env.local` is 
 | `NC_DEMO_MAX_UPLOAD_MB`, `NC_DEMO_MAX_FILES` | `25`, `50` | In demo mode, uploaded files per visitor workspace (each file is limited to 5 MB). |
 | `NC_DEMO_SANDBOXES_PER_IP_HOUR`, `NC_DEMO_SANDBOXES_PER_IP_DAY` | `5`, `20` | In demo mode, new workspaces per client address (behind a proxy, set `NC_TRUST_PROXY=1`). |
 | `NC_DEMO_RESET_HOURS` | unset | In demo mode, wipe the configured data directory before opening SQLite and exit cleanly after this many hours (a safety net; keep it longer than `NC_DEMO_SANDBOX_HOURS`). Use it only where the platform restarts a process that exits cleanly; Railway does not, so leave it unset there (visitor workspaces clean themselves up). |
-| `NC_SMTP_URL`, `NC_MAIL_FROM` | unset | Outgoing mail (`smtp://` or `smtps://` URL). Without it, mail is only kept in the development outbox. |
+| `NC_SMTPLITE_API_KEY` | unset | Required for outgoing email. SMTPLite API key; SMTPLite is the only delivery channel (no SMTP/outbox fallback). |
+| `NC_SMTPLITE_BASE_URL` | `https://smtplite-api.tail69e379.ts.net` | SMTPLite API base URL (the default is a Tailscale hostname; set this if SMTPLite is reachable elsewhere). |
+| `NC_SMTPLITE_FROM` | `alphaxmg@gmail.com` | Expected sender logged/validated against SMTPLite status; the actual From is set by the SMTPLite AppCredential bound to the API key. |
 | `NC_TRUST_PROXY` | unset | Set to `1` behind a reverse proxy so client addresses come from `X-Forwarded-*`. |
 | `NC_ALLOWED_ORIGINS` | unset | Extra origins allowed to call the API, comma separated. |
 | AI variables | unset | See [AI with your own key](#ai-with-your-own-key). |
